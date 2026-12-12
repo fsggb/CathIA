@@ -56,15 +56,17 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  if(!mb){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
  /* plateau du plan de travail : claies/rondins fendus sur les traverses continues */
  deckBuild(P,a,q,{x0,x1,yt,zt,dt:50,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails:top});
- /* étagères de la colonne : réparties régulièrement ; celle qui tombe au niveau du plan de travail réutilise ses traverses continues */
- const ox=P(0,0,0)[0],r0=top[0].pos[0]-ox,c2={x0:x1,x1:x2,yt,rp,pl,tall:x1};
- Array.from({length:nbE},(_,i)=>Math.round(ht*(i+1)/(nbE+1))).filter(z=>z<ztop-250).forEach((z,i)=>{const sh=Math.abs(z-H)<2,nm='étagère '+(i+1)+(sh?' (au niveau du plan)':''),zz=sh?zt:z,
+ /* étagères de la colonne : une étagère prolonge TOUJOURS le plan de travail (mêmes traverses continues, plus solide), puis nb étagères régulièrement réparties au-dessus */
+ const ox=P(0,0,0)[0],r0=top[0].pos[0]-ox,c2={x0:x1,x1:x2,yt,rp,pl,tall:x1},hs=ztop-H;
+ if(hs/(nbE+1)<200)throw new Error('Trop d’étagères au-dessus du plan : il faut au moins 20 cm entre deux étagères. Réduisez leur nombre ou augmentez la hauteur de la colonne.');
+ [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,nm=sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i,zz=sh?zt:z,
   rl=sh?top:[-1,1].map(s=>{const b=bar('Traverse '+nm,P(x1+5,s*yt,z),P(x2+rp+2,s*yt,z),50,a.id);TJ(b,post(x1,s),{mort:'thru'});TJ(b,post(x2,s));return b});
   if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
-  else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true});
+  else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
+  else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true,simple:true});
   else mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,x1+rp+8,x2-rp-8,50)});
  /* filet du bas : sous le plan de travail ET dans la colonne, sur les traverses basses continues, au plan médian des traverses */
- {const du=q.dessous||'filet';if(du=='filet')mkNet(newAsm('Filet du bas',a.id).id,'Filet de ficelle (bas)',P,yt,zb,x0+rp+8,x2-rp-8,40);else if(du=='droit')deckBuild(P,a,q,{x0,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous (claies droites)',rails:low})}
+ {const du=q.dessous||'filet';if(du=='filet')mkNet(newAsm('Filet du bas',a.id).id,'Filet de ficelle (bas)',P,yt,zb,x0+rp+8,x2-rp-8,40);else if(du=='droit')deckBuild(P,a,q,{x0,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous (claies droites)',rails:low});else if(du=='fendu')fenduDeck(P,a,q,{x0,x1:x2,yt,rp,pl,dc,dt:40},zb,'plateau du dessous (planches fendues)',low)}
  /* dessus de la colonne : cadre en mi-bois sur les DEUX côtés, filet dessus */
  const tf=topFrame(P,a,q,{x0:x1,x1:x2,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
  mkNet(newAsm('Filet du haut',a.id).id,'Filet de ficelle (haut)',P,yt,ztop,x1+rp+8,x2-rp-8,50);
@@ -96,3 +98,10 @@ function steppers(root){root.querySelectorAll('input[type=number]:not([data-st])
  i.parentNode.insertBefore(w,i);w.appendChild(i);[['−',-1],['+',1]].forEach(([t,d])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.tabIndex=-1;b.title=(d>0?'Augmenter':'Diminuer')+' (Maj : ×10)';
   b.onclick=e=>{e.preventDefault();nudge(i,d,e.shiftKey?10:1);i.focus()};d<0?w.insertBefore(b,i):w.appendChild(b)})})}
 {const mb=document.getElementById('mb'),sd=document.getElementById('side');const ob=new MutationObserver(()=>{if(mb)steppers(mb);if(sd)steppers(sd)});[mb,sd].forEach(n=>n&&ob.observe(n,{childList:true,subtree:true}))}
+
+/* roue / pincement au-dessus d'un élément posé sur la vue 3D (cotes, poignées, bulles) : on zoome la scène, jamais l'interface de la page */
+document.addEventListener('wheel',e=>{const t=e.target;if(!t||!t.closest)return;const c=t.closest('#v,#ov');
+ if(!c){if(e.ctrlKey&&t.closest('svg,#sheet,.sheet'))e.preventDefault();return}
+ if(t.tagName=='CANVAS'||t.closest('input,select,textarea'))return;
+ const cv=c.querySelector('canvas');e.preventDefault();e.stopPropagation();
+ if(cv)cv.dispatchEvent(new WheelEvent('wheel',{deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,clientX:e.clientX,clientY:e.clientY,bubbles:true,cancelable:true}))},{passive:false,capture:true});
