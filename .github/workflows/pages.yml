@@ -26,8 +26,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - run: |
           mkdir build
           cp index.html sw.js table-x.png fsggb.png CathIA.jpg .nojekyll build/
