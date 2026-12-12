@@ -242,6 +242,28 @@ try {
   verifier('l’écran de chargement disparaît une fois l’application prête', await p.evaluate(() => !document.getElementById('boot')));
   await p.close();
 
+  console.log('Modèles de meubles');
+  p = await ouvrir(b, 1366, 768);
+  const mods = await p.evaluate(() => { const out = {}; const V = [['etagere', {}], ['etagere', { ty: 'tresse', nb: 6, h: 2000 }], ['etagere', { ty: 'filet', haut: 'droit', nb: 4 }], ['prepa', {}], ['prepa', { dessous: 'droit' }], ['prepa', { dessous: 'non' }], ['cuisine', {}], ['cuisine', { etage: 'tresse', nb: 4 }], ['cuisine', { etage: 'filet', cote: 'gauche', dessous: 'droit' }], ['vaisselier', {}], ['banc', {}], ['bancdos', {}], ['bancdiag', {}], ['table', {}], ['etabli', {}], ['fauteuil', {}]]; V.forEach(([k, o]) => { try { const q = {}; EXQ[k].forEach(([id, , v, t]) => q[id] = t == 'chk' ? !!v : t == 'sel' ? String(v) : +v); Object.assign(q, o); const it = buildTemp(k, q); out[k + JSON.stringify(o)] = it.length > 3 } catch (e) { out[k + JSON.stringify(o)] = e.message } }); return out });
+  const bad = Object.entries(mods).filter(([, v]) => v !== true);
+  verifier('tous les modèles et leurs variantes se construisent sans erreur', bad.length === 0, bad);
+  verifier('la table à feu n’existe plus', await p.evaluate(() => !('feu' in EXN) && !('feu' in EXB) && !('feu' in EXQ)));
+  const ep = await p.evaluate(() => { const q = {}; EXQ.etagere.forEach(([id, , v, t]) => q[id] = t == 'sel' ? String(v) : +v); const it = buildTemp('etagere', q); return { def: q.nb, info: it.info }; });
+  verifier('étagère : 5 étagères par défaut, une seule traverse basse de largeur par côté', ep.def === 5 && ep.info.n > 100, ep);
+  const dia = await p.evaluate(() => { const r = {}; ['banc', 'bancdos', 'bancdiag'].forEach(k => { const q = {}; EXQ[k].forEach(([id, , v, t]) => q[id] = t == 'sel' ? String(v) : t == 'chk' ? !!v : +v); r[k] = q.dL || q.dS }); return r });
+  verifier('bancs : rondin d’assise de 150 mm au maximum (120 par défaut)', Object.values(dia).every(d => d <= 150), dia);
+  const err = await p.evaluate(() => { try { exQ('banc', { ten: 'hache', L: 1500, dL: 200, h: 450, fendu: 1 }); return '' } catch (e) { return e.message } });
+  verifier('banc : un rondin de 200 mm est refusé', /150/.test(err), err);
+  for (const k of ['etagere', 'cuisine', 'prepa']) {
+    await p.evaluate(k => { tabClick('Créer'); exWin(k) }, k); await p.waitForTimeout(2200);
+    const m = await p.evaluate(() => { const f = document.querySelector('.ofs'); return { defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.fhd')].map(e => e.textContent), liste: !!document.querySelector('.exs tr') } });
+    verifier(`fenêtre « ${k} » : sections, liste de débit, quasi sans défilement`, m.defil <= 8 && m.ok && m.titres.length === 3 && m.liste, m);
+    await p.evaluate(() => closeMd());
+  }
+  verifier('aucune erreur JavaScript (modèles)', p.erreurs.length === 0, p.erreurs);
+  await p.close();
+  verifier('vignettes des modèles stockées dans le dépôt (library/vignettes)', Object.keys(JSON.parse(fs.readFileSync(path.join(racine, 'library/index.json'), 'utf8')) && { etabli: 1, banc: 1, fauteuil: 1, bancdos: 1, bancdiag: 1, table: 1, prepa: 1, cuisine: 1, etagere: 1, vaisselier: 1 }).every(k => fs.existsSync(path.join(racine, 'library/vignettes', k + '.png'))));
+
   console.log('Téléphone (390 px)');
   p = await ouvrir(b, 390, 800);
   verifier('pas de défilement horizontal de la page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));

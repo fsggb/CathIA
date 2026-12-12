@@ -179,10 +179,10 @@ function libRefresh(){const w=libWhich=='ref'?'verified':'community';LIBDATA[w]=
 /* vignettes : les modèles intégrés ont une image pré-calculée ; les autres sont chargées une à une, à la demande */
 let thQ=0;
 function lazyThumbs(){const imgs=[...document.querySelectorAll('#lbl img:not([src])')];
- imgs.filter(i=>i.dataset.k).forEach(i=>{const k=i.dataset.k;if(LIBC[k])i.src=LIBC[k]});
+ imgs.filter(i=>i.dataset.k).forEach(i=>{const k=i.dataset.k;if(!(k in LIBC))LIBC[k]=libUrl(k);if(LIBC[k]){/* vignette stockée sur GitHub ; si elle manque, l'application la dessine elle-même */i.onerror=()=>{i.onerror=null;try{LIBC[k]=null;i.src=libThumb(k)}catch(e){}};i.src=LIBC[k]}});
  const T=imgs.filter(i=>i.dataset.th&&!i.getAttribute('src'));T.forEach(i=>{const k=i.dataset.th;if(THUMBC[k])i.src=THUMBC[k]});
  const todo=T.filter(i=>!i.getAttribute('src'));const pump=()=>{while(thQ<3&&todo.length){const i=todo.shift(),k=i.dataset.th,[w,id]=k.split('|');if(!i.isConnected)continue;thQ++;Promise.resolve('').then(u=>{if(u){THUMBC[k]=u;if(i.isConnected)i.src=u}}).catch(()=>{}).finally(()=>{thQ--;pump()})}};pump();
- const miss=imgs.filter(i=>i.dataset.k&&!LIBC[i.dataset.k]);(function nx(){const i=miss.shift();if(!i||!document.body.classList.contains('lb'))return;try{i.src=libThumb(i.dataset.k)}catch(e){}setTimeout(nx,40)})()}
+ const miss=imgs.filter(i=>i.dataset.k&&LIBC[i.dataset.k]===null);(function nx(){const i=miss.shift();if(!i||!document.body.classList.contains('lb'))return;try{i.src=libThumb(i.dataset.k)}catch(e){}setTimeout(nx,40)})()}
 async function openShared(w,id,name){msg('Ouverture…');try{const it=(LIBDATA[w]||[]).find(x=>x.id==id),t=it&&it.html?await fetch(it.html).then(r=>{if(!r.ok)throw new Error('Modèle introuvable.');return r.text()}):await gcall('readLibraryItem',w,id);openText(t,name,{id,name,from:w});if(!FV)tabClick('Créer')}catch(e){msg('Ouverture impossible : '+e.message,7000)}}
 /* notes et retrait */
 function rateIt(id,n){needAuth(async()=>{try{const r=await gcall('rateModel',AUTH.tok,id,n),it=(LIBDATA.community||[]).find(x=>x.id==id);if(it){it.avg=r.avg;it.n=r.n;it.my=r.my}if(document.body.classList.contains('lb'))libRender();msg('Merci pour votre note.')}catch(e){msg(e.message,6000)}})}
