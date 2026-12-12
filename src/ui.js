@@ -36,6 +36,7 @@ const ICFIX={
  feu:'<path d="M12 3c3 3 4 5 4 7.500a4 4 0 0 1-8 0c0-1.500.8-2.500 1.700-3.500M4 20l16-3M4 17l16 3"/>',
  tfeu:'<path d="M3 13h18M6 13v7M18 13v7M12 3c2 2 2.700 3.300 2.700 5a2.700 2.700 0 0 1-5.400 0c0-1 .5-1.700 1.100-2.400"/>',
  outgrp:'<path d="M4 4h9v9H4zM13 13l7 7M20 14v6h-6"/>',
+ cote:'<path d="M5 19L17 7M5 19l1-4M5 19l4-1M17 7l-1 4M17 7l-4 1"/><path d="M19 3v4M17 5h4"/>',
  csv:'<path d="M4 4h16v16H4zM4 9h16M4 14h16M10 4v16"/>'
 };
 function uiIcons(){if(!IC.bell){Object.assign(IC,ICX,ICFIX);delete IC.ai}}
@@ -44,18 +45,22 @@ function uiIcons(){if(!IC.bell){Object.assign(IC,ICX,ICFIX);delete IC.ai}}
 const JOURNAL=[];let jNew=0;
 function notify(txt,ms=3200,o={}){
  txt=String(txt==null?'':txt);if(!txt)return;
- const kind=o.kind||(/^(Oups|Impossible|Erreur|Échec)|impossible\b|introuvable|n’a pas pu/i.test(txt)?'bad':/^(Connecté|Enregistré|Copié|Créé)/.test(txt)?'ok':'info');
+ const kind=o.kind||(/^(Oups|Impossible|Erreur|Échec)|impossible\b|introuvable|n’a pas pu/i.test(txt)?'bad':/^(Connecté|Enregistré|Copié|Créé|Projet enregistré|Modèle publié|Déconnecté)/.test(txt)?'ok':'info');
  JOURNAL.unshift({t:Date.now(),txt,kind});if(JOURNAL.length>40)JOURNAL.pop();jNew++;bellSync();
+ /* Les simples indications (« cliquez… », « ajouté ») vont dans une petite bulle discrète ; seuls les succès, avertissements et erreurs ouvrent une carte. */
+ if(kind=='info'&&!o.action&&!o.sticky){say(txt,ms);return}
  const box=document.getElementById('toasts');if(!box)return;
- [...box.children].filter(c=>c.dataset.t===txt).forEach(c=>c.remove());
- while(box.children.length>=3)box.firstChild.remove();
- const d=document.createElement('div');d.className='toast '+kind;d.dataset.t=txt;
+ box.innerHTML='';
+ const d=document.createElement('div');d.className='toast '+kind;d.setAttribute('role',kind=='bad'?'alert':'status');
  const s=document.createElement('span');s.textContent=txt;d.appendChild(s);
  if(o.action){const b=document.createElement('button');b.textContent=o.action.label;b.onclick=()=>{d.remove();o.action.fn()};d.appendChild(b)}
+ const x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Fermer');x.textContent='×';x.onclick=()=>d.remove();d.appendChild(x);
  box.appendChild(d);
- const dur=o.sticky?0:kind=='bad'?Math.max(ms,7000):ms;
+ const dur=o.sticky?0:kind=='bad'?Math.max(ms,7000):kind=='ok'?Math.min(ms,2600):Math.max(ms,4500);
  if(dur)setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),220)},dur);
  return d}
+let sayT=0;
+function say(txt,ms){const e=document.getElementById('say');if(!e)return;e.textContent=txt;e.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('on'),Math.max(3200,Math.min(9000,txt.length*60,ms>3200?ms:0)||3200))}
 function bellSync(){const b=document.getElementById('bell');if(!b)return;const i=b.querySelector('i');if(i){i.hidden=!jNew;i.textContent=jNew>9?'9+':jNew}}
 function bellMenu(el){jNew=0;bellSync();const hh=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  menuAt(el,[{hd:'Messages récents'}].concat(JOURNAL.length?JOURNAL.slice(0,12).map(j=>({l:hh(j.t)+'  '+j.txt.slice(0,70),fn:()=>{}})):[{l:'Aucun message pour le moment',dis:1}]))}
@@ -92,9 +97,9 @@ const ck=(on,l)=>(on?'✓  ':'      ')+l;
 
 
 function shortcutsDlg(){modal(`<h3>Raccourcis clavier</h3><table class="bom"><tbody>${[['Ctrl + Z / Ctrl + Y','Annuler / rétablir'],['Ctrl + S','Enregistrer'],['Ctrl + D','Dupliquer la sélection'],['Ctrl + A','Tout sélectionner'],['Ctrl + G / Ctrl + Maj + G','Grouper / dégrouper'],['Suppr','Supprimer la sélection'],['F2','Renommer la pièce'],['Ctrl + clic','Ajouter ou retirer une pièce de la sélection'],['Maj + clic','Sélectionner une plage dans l’arborescence'],['Clic droit (appui long sur téléphone)','Menu de la pièce'],['Échap','Annuler l’action en cours'],['Molette, ↑ ↓ dans un champ','Régler une valeur (Maj ×10, Alt ×0,1)']].map(([k,v])=>`<tr><td class="n">${k}</td><td>${v}</td></tr>`).join('')}</tbody></table><div class="r"><button class="p" onclick="closeMd()">Fermer</button></div>`)}
-function aboutDlg(){modal(`<h3>CathIA</h3><p>Conception 3D de mobilier et d’installations de froissartage, avec plans cotés et liste du bois à couper.</p><p class="mu">Version ${CORE.version} · une application de la Fédération des Scouts et Guides Gay-Bleu (FSGGB).<br>Les projets restent dans ce navigateur, ou dans votre propre Drive si vous les y enregistrez.</p><div class="r"><button class="p" onclick="closeMd()">Fermer</button></div>`)}
+function aboutDlg(){modal(`<h3>SoLeadWorks</h3><p>Conception 3D de mobilier et d’installations de froissartage, avec plans cotés et liste du bois à couper.</p><p class="mu">Version ${CORE.version} · une application de la Fédération des Scouts et Guides Gay-Bleu (FSGGB).<br>Les projets restent dans ce navigateur, ou dans votre propre Drive si vous les y enregistrez.</p><div class="r"><button class="p" onclick="closeMd()">Fermer</button></div>`)}
 function exportDlg(){modal(`<h3>Exporter</h3><div class="bsx"><div class="bsl">${[['m3d','Image du modèle 3D (PNG)'],['m3p','Modèle 3D (PDF)'],['plan','Plan (PDF, toutes les pages)'],['pnp','Plan (PNG)'],['svg','Plan (SVG)'],['csv','Liste de matériel (CSV)']].map(([x,l])=>`<button onclick="bsPrev('${x}')">${l}</button>`).join('')}</div><div class="bsp" id="bsp"><p class="mu">Choisissez un format : l’aperçu s’affiche ici, tel qu’il sera exporté.</p></div></div><div class="r" style="margin-top:12px"><button onclick="closeMd()">Fermer</button></div>`);$('#mb').classList.add('wide')}
-function accountMenu(el){const L=AUTH.tok?[{hd:AUTH.email||'Connecté'},gasOK()?{l:'Mes projets (Drive)',ic:'drive',fn:()=>openDrive()}:null,{l:'Se déconnecter',ic:'logout',fn:()=>authOut()}]:[{l:'Se connecter',ic:'user',fn:()=>authDlg()}];menuAt(el,L)}
+function accountMenu(el){const L=driveTok()||AUTH.email?[{hd:AUTH.email||'Connecté à Google'},{l:'Mes projets (Drive)',ic:'drive',fn:()=>openDrive()},{l:'Se déconnecter',ic:'logout',fn:()=>authOut()}]:[{hd:'Google Drive'},{l:'Se connecter avec Google',ic:'user',fn:()=>authDlg(()=>openDrive())}];menuAt(el,L)}
 
 /* ---------- en-tête : barre de droite et titre ---------- */
 function hdrBuild(){

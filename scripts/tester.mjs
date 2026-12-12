@@ -137,6 +137,49 @@ try {
   verifier('aucune erreur JavaScript pendant les tests', p.erreurs.length === 0, p.erreurs);
   await p.close();
 
+  console.log('Feuille de plan : zoom et limites');
+  p = await ouvrir(b);
+  await cmd(p, 'modele.creer', { modele: 'table' }); r = await cmd(p, 'plan.disposition_auto', {}); verifier('mise en plan créée', r.ok, r);
+  await p.waitForTimeout(400);
+  const vbw = () => p.evaluate(() => vb[2]);
+  const w0 = await p.evaluate(() => fitVB()[2]);
+  for (let i = 0; i < 30; i++) await p.evaluate(() => SG.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })));
+  verifier('impossible de dézoomer au-delà de la feuille entière', Math.abs(await vbw() - w0) < .01, [await vbw(), w0]);
+  const w1 = await vbw(); await p.evaluate(() => SG.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })));
+  verifier('plein cadre : un cran de plus ne change rien', Math.abs(await vbw() - w1) < .01);
+  await p.evaluate(() => SG.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })));
+  const w2 = await vbw(); verifier('un cran de molette = un pas régulier (≈ 16 %)', w2 < w1 && Math.abs(w1 / w2 - 1.16) < .02, [w1, w2]);
+  const w3 = await p.evaluate(() => { SG.dispatchEvent(new WheelEvent('wheel', { deltaY: -10, deltaMode: 0, clientX: 700, clientY: 400, bubbles: true, cancelable: true })); return vb[2]; });
+  verifier('un petit mouvement de pavé tactile zoome très peu', w3 / w2 > .98 && w3 <= w2, [w2, w3]);
+  await p.evaluate(() => { for (let i = 0; i < 12; i++) SG.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })); vb[0] = -9999; vb[1] = 9999; clampVB(); });
+  const vis = await p.evaluate(() => vb[0] >= -SHM - .01 && vb[0] + vb[2] <= SHW + SHM + .01 && vb[1] >= -SHM - .01 && vb[1] + vb[3] <= SHH + SHM + .01);
+  verifier('la feuille ne peut pas sortir de la vue', vis);
+  const dedans = await p.evaluate(() => { views[0].x = 5000; views[0].y = -300; texts.push({ id: 99, x: 9999, y: 9999, t: 'Texte', sz: 3.5 }); draw(); const w = views[0]; return w.x + w.W * w.s <= SHW + .01 && w.y >= -.01 && texts[texts.length - 1].x < SHW && texts[texts.length - 1].y <= SHH; });
+  verifier('aucun élément ne sort de la feuille', dedans);
+  const smart = await p.evaluate(() => { setTool('cote'); return tool === 'cote' && !!TABS['Mise en plan'].flatMap(g => g[1]).find(b => b[0] == 'cote'); });
+  verifier('l’outil « Cote (auto) » est disponible', smart);
+  await p.evaluate(() => tabClick('Créer'));
+  const z0 = await p.evaluate(() => cam.position.distanceTo(oc.target));
+  await p.evaluate(() => R.domElement.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })));
+  const z1 = await p.evaluate(() => cam.position.distanceTo(oc.target));
+  verifier('zoom 3D : un cran = un pas régulier (≈ 16 %)', Math.abs(z1 / z0 - 1.14) < .05, [z0, z1]);
+  verifier('aucune erreur JavaScript (plan)', p.erreurs.length === 0, p.erreurs);
+  await p.close();
+
+  console.log('Communauté (lue depuis le dépôt) et notifications');
+  p = await ouvrir(b, 1440, 900, async pg => {
+    await pg.route('**/library/index.json*', rt => rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ verified: [], community: [{ id: 'banc-test', name: 'Banc de test', fiche: { type: 'Table', dif: 2, u: ['t'], par: ['j'], h: 3, desc: 'Banc d’essai' }, t: 1, html: 'library/communaute/banc-test.cathia.html', thumb: '' }] }) }));
+  });
+  await p.evaluate(() => tabClick('Modèles partagés')); await p.waitForTimeout(800);
+  verifier('la Communauté affiche les modèles du dépôt', await p.evaluate(() => /Banc de test/.test(document.querySelector('#lbl').textContent)));
+  verifier('pas de « Chargement… » ni de notes à étoiles', await p.evaluate(() => !/Chargement/.test(document.querySelector('#lbl').textContent) && !document.querySelector('#lbl .stars')));
+  await p.evaluate(() => { msg('Cliquez une pièce.'); });
+  verifier('une simple indication ne crée pas de carte', await p.evaluate(() => document.querySelectorAll('#toasts .toast').length === 0 && document.getElementById('say').classList.contains('on')));
+  await p.evaluate(() => { msg('Impossible de faire cela.'); msg('Impossible de faire autre chose.'); });
+  verifier('une seule carte à la fois pour les erreurs', await p.evaluate(() => document.querySelectorAll('#toasts .toast').length === 1));
+  verifier('connexion Drive : pas d’appel à l’ancien serveur', await p.evaluate(() => gcall('x').then(() => false, e => /plus disponible/.test(e.message))));
+  await p.close();
+
   console.log('Téléphone (390 px)');
   p = await ouvrir(b, 390, 800);
   verifier('pas de défilement horizontal de la page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));
