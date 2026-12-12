@@ -14,7 +14,7 @@ Les deux versions utilisent le même fichier `index.html` et le même serveur Ap
 ## Organisation
 
 - `src/shell.html`, `src/style.css` : page et feuille de style unique (charte FSGGB : marine, or, comme ScoutMap)
-- `src/ui.js` : tout le décor (en-tête et menus, rail des espaces de travail, barre d'outils, accueil, notifications, écran de panne)
+- `src/ui.js` : tout le décor (en-tête, barre d'onglets façon Office (Fichier, Édition, Créer…), rail des espaces de travail, barre d'outils, accueil, notifications, écran de panne)
 - `src/app.js`, `src/extra.js`, `src/cloud.js` : moteur 3D, plans, assemblages, comptes et bibliothèques
 - `src/core.js` : **cœur de commandes** (`CORE`) et canal `window.cathia` utilisé par ChatGDB
 - `build.js` : assemble `index.html` (`node build.js`) ; `scripts/tester.mjs` : test de bout en bout dans un vrai navigateur
@@ -39,3 +39,7 @@ clasp push --force     # serveur Apps Script (si Code.gs a changé)
 ```
 
 Propriétés du script Apps Script à renseigner : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL`.
+
+## Publication
+
+CathIA est publié par **GitHub Pages** (`.github/workflows/pages.yml`) à chaque fusion sur `main` : `https://fsggb.github.io/CathIA/`. Après une modification de `src/`, lancer `node build.js` (régénère `index.html`) puis `node scripts/tester.mjs` avant de fusionner. Cloudflare n'est plus utilisé. Les versions sont des *releases* GitHub (v1.0.0 : refonte de l'interface et cœur de commandes).

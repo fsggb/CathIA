@@ -1,0 +1,39 @@
+name: Publier CathIA
+
+# CathIA publié sur https://fsggb.github.io/CathIA/ (GitHub Pages). L'application est un seul fichier index.html déjà construit
+# (npm : node build.js) : on publie ce fichier et ses ressources, rien d'autre.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - run: |
+          mkdir build
+          cp index.html sw.js table-x.png fsggb.png CathIA.jpg .nojekyll build/
+          cp -r library build/library
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build
+      - id: deployment
+        uses: actions/deploy-pages@v4

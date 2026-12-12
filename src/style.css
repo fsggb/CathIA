@@ -6,7 +6,7 @@
  --r:10px;--sh1:0 2px 10px rgba(0,7,97,.14);--sh2:0 12px 34px rgba(0,7,97,.24);
  --ui:Inter,"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
  --serif:"Source Serif 4","Source Serif Pro",Georgia,"Noto Serif",serif;
- --hh:48px;--rw:76px;--sw:300px;
+ --hh:48px;--rw:80px;--sw:300px;
  color-scheme:light;box-sizing:border-box;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -48,7 +48,6 @@ input[type=color]{padding:2px;height:34px}
 .brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;margin-right:12px;flex:none}
 .brand img{width:28px;height:28px;object-fit:contain;border-radius:6px}
 .brand b{font:600 19px/1 var(--serif);letter-spacing:.2px}
-#menus{display:flex;gap:2px}
 #ptitle{margin-left:14px;flex:0 1 260px;min-width:80px;padding:5px 10px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;font-size:13.5px}
 #ptitle::placeholder{color:#b9bde6}
 #ptitle:hover{background:rgba(255,255,255,.16)}
@@ -58,24 +57,27 @@ input[type=color]{padding:2px;height:34px}
 .hr svg{display:block}
 #bell{position:relative}
 #bell i{position:absolute;right:2px;top:1px;min-width:15px;height:15px;border-radius:8px;background:var(--gold);color:var(--navy);font:700 10px/15px var(--ui);text-align:center;padding:0 3px}
-#hdr #mmenu{display:none}
 
 /* ---------- rail des espaces de travail ---------- */
 #shell{flex:1;min-height:0;display:flex}
 #rail{flex:none;width:var(--rw);background:var(--pn);border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:3px;padding:8px 6px;overflow-y:auto;z-index:5}
-#rail button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px;border:0;border-radius:11px;background:none;color:#4d5069;font-size:11px;font-weight:500;line-height:1.15;text-align:center}
+#rail button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border:0;border-radius:11px;background:none;color:#4d5069;font-size:10.5px;letter-spacing:-.15px;white-space:nowrap;font-weight:500;line-height:1.15;text-align:center}
 #rail button svg{width:24px;height:24px}
 #rail button:hover{background:var(--navy-3);color:var(--navy)}
 #rail button.on{background:var(--navy);color:#fff}
 #rail .sp{flex:1}
-#stage{flex:1;min-width:0;display:flex;flex-direction:column}
+#stage{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 
 /* ---------- barre d'outils ---------- */
 #rb{flex:none;background:var(--pn);border-bottom:1px solid var(--bd)}
-body.hm #rb,body.lb #rb{display:none}
 #tabs{display:flex;align-items:flex-end;gap:2px;padding:4px max(14px,env(safe-area-inset-right,0)) 0 14px;overflow-x:auto;scrollbar-width:none}
 #tabs button.t{border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:none;padding:6px 14px;white-space:nowrap;color:var(--mu);font-weight:500}
 #tabs button.t:hover{background:var(--navy-3);color:var(--navy)}
+#tabs button.t.f{background:var(--navy);color:#fff;border-radius:8px 8px 0 0;font-weight:600;margin-right:6px}
+#tabs button.t.f:hover{background:#0a1180;color:#fff}
+#tabs button.t.f.on{border-bottom-color:var(--gold)}
+#tabs button.t.f.on{color:#fff}
+#rb.np #rp{display:none}
 #tabs button.t.on{border-bottom-color:var(--gold);color:var(--navy);font-weight:650}
 #tabs .ttl{font:600 16px var(--serif);color:var(--navy);padding:6px 6px 4px}
 #rp{display:flex;padding:6px max(14px,env(safe-area-inset-right,0)) 6px 14px;overflow-x:auto;background:var(--bg);border-top:1px solid var(--bd);min-height:80px;scrollbar-width:thin}
@@ -234,8 +236,8 @@ body.act #ov{height:max(300px,calc(var(--actH,700px) - 300px))}
 .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
 .hero .cta button{padding:11px 18px;font-size:14.5px;border-radius:11px}
 .hero .cta button.p{box-shadow:0 4px 14px rgba(0,7,97,.28)}
-.stage3d{position:relative;aspect-ratio:4/3;min-height:220px;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#fff 0%,#eceef8 70%);border:1px solid var(--bd);overflow:hidden}
-.stage3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage3d{position:relative;aspect-ratio:4/3;min-height:220px;border-radius:16px;background:#f1f2f8;border:1px solid var(--bd);overflow:hidden}
+.stage3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stage3d small{position:absolute;left:12px;bottom:9px;color:var(--mu);font-size:12px}
 .home h2{margin:34px 0 12px;font:600 21px var(--serif);color:var(--navy)}
 .hmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -284,7 +286,7 @@ body.act #ov{height:max(300px,calc(var(--actH,700px) - 300px))}
 #fatal pre{white-space:pre-wrap;max-height:160px;overflow:auto;background:var(--bg);padding:8px;border-radius:8px}
 
 /* ---------- téléphone et tablette ---------- */
-@media(max-width:900px){#menus{display:none}#hdr #mmenu{display:inline-flex}#ptitle{flex:1 1 90px;margin-left:6px}#hdr .hide-s,#hdr .hr .hide-s{display:none}}
+@media(max-width:900px){#ptitle{flex:1 1 90px;margin-left:6px}#hdr .hide-s,#hdr .hr .hide-s{display:none}}
 @media(max-width:760px){
  :root{--rw:100%;--hh:46px}
  .brand b{display:none}.brand{margin-right:4px}

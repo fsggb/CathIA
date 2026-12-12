@@ -8,7 +8,7 @@
    - un lot de commandes peut être atomique (rien n'est gardé si une étape échoue) ;
    - une seule étape d'historique par commande : Ctrl+Z annule la commande entière. */
 const CORE=(()=>{
- const REG=new Map(),VERSION='3.0.0';
+ const REG=new Map(),VERSION='1.0.0';
  const fail=m=>{throw new Error(m)};
  /* ---------- types de paramètres ---------- */
  const T={

@@ -41,7 +41,8 @@ try {
   let p = await ouvrir(b);
   verifier('aucune erreur au démarrage', p.erreurs.length === 0, p.erreurs);
   verifier('en-tête, rail et accueil présents', await p.evaluate(() => !!document.querySelector('#hdr .brand') && document.querySelectorAll('#rail button').length >= 5 && !!document.querySelector('.hero')));
-  verifier('la scène 3D de l’accueil est dessinée', await p.evaluate(() => !!document.querySelector('#hero3d canvas')));
+  verifier('l’image de la table en X s’affiche sur l’accueil', await p.evaluate(() => { const i = document.querySelector('.stage3d img'); return !!i && i.complete && i.naturalWidth > 100; }));
+  verifier('la barre d’onglets remplace les menus déroulants', await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs button.t')].map(b => b.textContent); return t.includes('Fichier') && t.includes('Aide') && !document.getElementById('menus'); }));
   verifier('l’assistant IA est retiré', await p.evaluate(() => !document.getElementById('ai') && typeof window.aiToggle === 'undefined'));
   const liste = await p.evaluate(() => window.cathia.commands());
   verifier('le cœur expose ses commandes', Array.isArray(liste) && liste.length >= 30, liste.length);
@@ -140,7 +141,7 @@ try {
   p = await ouvrir(b, 390, 800);
   verifier('pas de défilement horizontal de la page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));
   verifier('le rail passe en barre du bas', await p.evaluate(() => { const r = document.getElementById('rail').getBoundingClientRect(); return r.top > innerHeight / 2 && r.width >= 380; }));
-  verifier('le bouton de menu est visible', await p.evaluate(() => { const m = document.getElementById('mmenu'); return !!m && m.getBoundingClientRect().right <= innerWidth && m.offsetParent !== null; }));
+  verifier('la barre d’onglets reste utilisable sur téléphone', await p.evaluate(() => { const b = document.getElementById('tabs'); return !!b && b.getBoundingClientRect().right <= innerWidth + 1 && b.querySelectorAll('button.t').length >= 2; }));
   await cmd(p, 'modele.creer', { modele: 'etabli' });
   verifier('la vue 3D garde une taille utile', await p.evaluate(() => { const v = document.getElementById('v').getBoundingClientRect(); return v.height > 250 && v.width >= 380; }));
   await p.close();
