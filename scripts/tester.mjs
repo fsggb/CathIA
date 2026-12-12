@@ -5,6 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import os from 'node:os';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const racine = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -26,9 +29,16 @@ const URL_APP = `http://localhost:${serveur.address().port}/index.html`;
 let ok = 0, ko = 0;
 const verifier = (nom, cond, detail) => { if (cond) { ok++; console.log('  ✓', nom); } else { ko++; console.log('  ✗', nom, detail === undefined ? '' : '→ ' + JSON.stringify(detail).slice(0, 300)); } };
 const lancer = () => chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+/* les bibliothèques 3D (CDN) sont gardées en cache local : le réseau de test coupe parfois les connexions, ce qui fait échouer des tests sans rapport */
+const cacheCdn = path.join(os.tmpdir(), 'cathia-cdn'); fs.mkdirSync(cacheCdn, { recursive: true });
+const routeCdn = async r => {
+  const u = r.request().url(), f = path.join(cacheCdn, crypto.createHash('md5').update(u).digest('hex'));
+  if (!fs.existsSync(f)) { try { execFileSync('curl', ['-sS', '-f', '-m', '60', '--retry', '3', '-o', f + '.tmp', u]); fs.renameSync(f + '.tmp', f); } catch (e) { return r.continue(); } }
+  r.fulfill({ body: fs.readFileSync(f), contentType: /\.css/.test(u) ? 'text/css' : 'application/javascript', headers: { 'access-control-allow-origin': '*' } });
+};
 const ouvrir = async (b, w = 1440, h = 900, avant) => {
   const p = await b.newPage({ viewport: { width: w, height: h } }); p.erreurs = [];
-  p.on('pageerror', e => p.erreurs.push(e.message)); if (avant) await avant(p);
+  p.on('pageerror', e => p.erreurs.push(e.message)); await p.route('**/cdn.jsdelivr.net/**', routeCdn); if (avant) await avant(p);
   await p.goto(URL_APP, { waitUntil: 'load' }); await p.waitForTimeout(1500); return p;
 };
 // exécute une commande ; renvoie {ok:true,...} ou {ok:false,erreur}
@@ -235,7 +245,7 @@ try {
   await p.close();
 
   console.log('Écran de chargement');
-  p = await ouvrir(b, 1440, 900, pg => pg.route('**/cdn.jsdelivr.net/**', async r => { await new Promise(x => setTimeout(x, 1500)); r.continue(); }));
+  p = await ouvrir(b, 1440, 900, pg => pg.route('**/cdn.jsdelivr.net/**', async r => { await new Promise(x => setTimeout(x, 1500)); routeCdn(r); }));
   await p.waitForTimeout(100);
   verifier('pendant le chargement : logo et indicateur, rien d’autre de visible', await p.evaluate(() => { const b = document.getElementById('boot'); return !b || !!(b.querySelector('.bl') && b.querySelector('.bs')) }));
   await p.waitForFunction(() => window.cathia, null, { timeout: 30000 }); await p.waitForTimeout(1200);
@@ -244,20 +254,26 @@ try {
 
   console.log('Modèles de meubles');
   p = await ouvrir(b, 1366, 768);
-  const mods = await p.evaluate(() => { const out = {}; const V = [['etagere', {}], ['etagere', { ty: 'tresse', nb: 6, h: 2000 }], ['etagere', { ty: 'filet', haut: 'droit', nb: 4 }], ['prepa', {}], ['prepa', { dessous: 'droit' }], ['prepa', { dessous: 'non' }], ['cuisine', {}], ['cuisine', { etage: 'tresse', nb: 4 }], ['cuisine', { etage: 'filet', cote: 'gauche', dessous: 'droit' }], ['vaisselier', {}], ['banc', {}], ['bancdos', {}], ['bancdiag', {}], ['table', {}], ['etabli', {}], ['fauteuil', {}]]; V.forEach(([k, o]) => { try { const q = {}; EXQ[k].forEach(([id, , v, t]) => q[id] = t == 'chk' ? !!v : t == 'sel' ? String(v) : +v); Object.assign(q, o); const it = buildTemp(k, q); out[k + JSON.stringify(o)] = it.length > 3 } catch (e) { out[k + JSON.stringify(o)] = e.message } }); return out });
+  const mods = await p.evaluate(() => { const out = {}; const V = [['etagere', { ty: 'fendu', haut: 'fendu' }], ['cuisine', { etage: 'fendu', dessous: 'fendu' }], ['prepa', { dessous: 'fendu' }], ['etagere', {}], ['etagere', { ty: 'tresse', nb: 6, h: 2000 }], ['etagere', { ty: 'filet', haut: 'droit', nb: 4 }], ['prepa', {}], ['prepa', { dessous: 'droit' }], ['prepa', { dessous: 'non' }], ['cuisine', {}], ['cuisine', { etage: 'tresse', nb: 3 }], ['cuisine', { etage: 'filet', cote: 'gauche', dessous: 'droit' }], ['vaisselier', {}], ['banc', {}], ['bancdos', {}], ['bancdiag', {}], ['table', {}], ['etabli', {}], ['fauteuil', {}]]; V.forEach(([k, o]) => { try { const q = {}; EXQ[k].forEach(([id, , v, t]) => q[id] = t == 'chk' ? !!v : t == 'sel' ? String(v) : +v); Object.assign(q, o); const it = buildTemp(k, q); out[k + JSON.stringify(o)] = it.length > 3 } catch (e) { out[k + JSON.stringify(o)] = e.message } }); return out });
   const bad = Object.entries(mods).filter(([, v]) => v !== true);
   verifier('tous les modèles et leurs variantes se construisent sans erreur', bad.length === 0, bad);
   verifier('la table à feu n’existe plus', await p.evaluate(() => !('feu' in EXN) && !('feu' in EXB) && !('feu' in EXQ)));
   const ep = await p.evaluate(() => { const q = {}; EXQ.etagere.forEach(([id, , v, t]) => q[id] = t == 'sel' ? String(v) : +v); const it = buildTemp('etagere', q); return { def: q.nb, info: it.info }; });
   verifier('étagère : 5 étagères par défaut, une seule traverse basse de largeur par côté', ep.def === 5 && ep.info.n > 100, ep);
+  const lg = await p.evaluate(() => { const q = {}; EXQ.etagere.forEach(([id, , v, t]) => q[id] = t == 'sel' ? String(v) : +v); q.ty = 'tresse'; q.haut = 'tresse'; const it = buildTemp('etagere', q); return it.info.n });
+  verifier('étagère à claies tressées : construite sans traverses de largeur intermédiaires', lg > 50, lg);
   const dia = await p.evaluate(() => { const r = {}; ['banc', 'bancdos', 'bancdiag'].forEach(k => { const q = {}; EXQ[k].forEach(([id, , v, t]) => q[id] = t == 'sel' ? String(v) : t == 'chk' ? !!v : +v); r[k] = q.dL || q.dS }); return r });
   verifier('bancs : rondin d’assise de 150 mm au maximum (120 par défaut)', Object.values(dia).every(d => d <= 150), dia);
   const err = await p.evaluate(() => { try { exQ('banc', { ten: 'hache', L: 1500, dL: 200, h: 450, fendu: 1 }); return '' } catch (e) { return e.message } });
   verifier('banc : un rondin de 200 mm est refusé', /150/.test(err), err);
+  await p.evaluate(() => { tabClick('Créer'); exWin('etagere') }); await p.waitForTimeout(1500);
+  const rl = await p.evaluate(() => { const e = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true }); document.querySelector('#ovb').dispatchEvent(e); const e2 = new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true }); document.querySelector('#dl').dispatchEvent(e2); return [e.defaultPrevented, e2.defaultPrevented] });
+  verifier('roue / pincement sur un élément posé sur la vue 3D : la scène zoome, pas la page', rl[0] && rl[1], rl);
+  await p.evaluate(() => closeMd());
   for (const k of ['etagere', 'cuisine', 'prepa']) {
-    await p.evaluate(k => { tabClick('Créer'); exWin(k) }, k); await p.waitForTimeout(2200);
-    const m = await p.evaluate(() => { const f = document.querySelector('.ofs'); return { defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.fhd')].map(e => e.textContent), liste: !!document.querySelector('.exs tr') } });
-    verifier(`fenêtre « ${k} » : sections, liste de débit, quasi sans défilement`, m.defil <= 8 && m.ok && m.titres.length === 3 && m.liste, m);
+    await p.evaluate(k => { tabClick('Créer'); exWin(k) }, k); await p.waitForTimeout(2200); await p.click('[data-st="1"]');
+    const m = await p.evaluate(() => { const f = document.querySelector('.ofs'); return { defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.wiz button')].map(e => e.textContent), tuiles: document.querySelectorAll('.tl button').length, liste: !!document.querySelector('.exs tr') } });
+    verifier(`fenêtre « ${k} » : 3 étapes, choix visuels, liste de débit, sans défilement`, m.defil <= 8 && m.ok && m.titres.length === 3 && m.tuiles > 3 && m.liste, m);
     await p.evaluate(() => closeMd());
   }
   verifier('aucune erreur JavaScript (modèles)', p.erreurs.length === 0, p.erreurs);

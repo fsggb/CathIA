@@ -364,3 +364,23 @@ body.act #mb.wide{width:100%;max-width:none;height:100%;max-height:none;border-r
 .fhd{margin:10px 0 4px;font:600 12px/1.2 var(--sans,system-ui,sans-serif);color:var(--navy);border-bottom:1px solid var(--bd);padding-bottom:3px}
 .fhd:first-child{margin-top:0}
 .exs{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}.exs td{padding:2px 4px;border-top:1px solid var(--bd)}.exs td:first-child{color:var(--mu);width:34px}.exs td:last-child{text-align:right}
+
+/* choix visuels (tuiles) et réglages fins repliés */
+.tll{font:600 12px/1.2 var(--sans,system-ui,sans-serif);color:var(--navy);margin:6px 0 4px}
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tl button{flex:1 1 78px;min-width:74px;max-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 4px 5px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--mu);font:11px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;text-align:center}
+.tl button:hover{border-color:var(--navy)}
+.tl button.on{border:2px solid var(--navy);padding:5px 3px 4px;color:var(--navy);background:#eef1fb;font-weight:600}
+.tl button svg{display:block;flex:none}
+details.fold{margin:8px 0 4px;border-top:1px solid var(--bd);padding-top:4px}
+details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-serif);color:var(--navy)}
+
+.wiz{display:flex;gap:4px;margin:2px 0 10px}
+.wiz button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--mu);font:600 11px/1.2 var(--sans,system-ui,sans-serif);cursor:pointer}
+.wiz button b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bd);color:var(--navy);font-size:11px}
+.wiz button.on{background:var(--navy);border-color:var(--navy);color:#fff}.wiz button.on b{background:#fff}
+.wsn{display:flex;justify-content:space-between;margin-top:12px}
+.wsn button{padding:6px 14px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--navy);font:600 12px var(--sans,system-ui,sans-serif);cursor:pointer}.wsn button.p{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tl button{flex:1 1 60px;min-width:56px}.tl button svg{width:40px;height:27px}
+.tl button[data-tk="nb"]{flex:1 1 44px;min-width:44px}
+.tll{margin:3px 0 3px}.tl{margin-bottom:5px}
