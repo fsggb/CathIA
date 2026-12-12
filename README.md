@@ -1,6 +1,6 @@
 # SoLeadWorks (CathIA)
 
-<p align="center"><img src="SoLeadWorks.jpg" alt="SoLeadWorks" width="420"></p>
+<p align="center"><img src="soleadworks-logo.png" alt="SoLeadWorks" width="420"></p>
 
 Application web de conception 3D pour le froissartage (construction scoute en bois) : traverses, tenons, mi-bois, filets, mise en plan cotée avec nomenclatures, bibliothèques de modèles, montage pas à pas.
 
