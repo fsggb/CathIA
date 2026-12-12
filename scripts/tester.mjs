@@ -234,6 +234,14 @@ try {
   verifier('aucune erreur JavaScript (cartouche)', p.erreurs.length === 0, p.erreurs);
   await p.close();
 
+  console.log('Écran de chargement');
+  p = await ouvrir(b, 1440, 900, pg => pg.route('**/cdn.jsdelivr.net/**', async r => { await new Promise(x => setTimeout(x, 1500)); r.continue(); }));
+  await p.waitForTimeout(100);
+  verifier('pendant le chargement : logo et indicateur, rien d’autre de visible', await p.evaluate(() => { const b = document.getElementById('boot'); return !b || !!(b.querySelector('.bl') && b.querySelector('.bs')) }));
+  await p.waitForFunction(() => window.cathia, null, { timeout: 30000 }); await p.waitForTimeout(1200);
+  verifier('l’écran de chargement disparaît une fois l’application prête', await p.evaluate(() => !document.getElementById('boot')));
+  await p.close();
+
   console.log('Téléphone (390 px)');
   p = await ouvrir(b, 390, 800);
   verifier('pas de défilement horizontal de la page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));

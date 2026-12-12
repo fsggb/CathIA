@@ -208,3 +208,5 @@ window.cathia={
    default:throw new Error('Méthode inconnue « '+m+' » : engine.commands, engine.execute, engine.batch, document.inspect, ui.state, render.capture.')}})
 };
 __boot.ok=true;
+/* l'application est prête : on retire l'écran de chargement en fondu */
+(function(){const b=document.getElementById('boot');if(!b)return;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.add('out');setTimeout(()=>b.remove(),450)}))})();
