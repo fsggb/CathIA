@@ -1,0 +1,143 @@
+/* =====================  Interface : en-tête, rail, barre d'outils, accueil, notifications, pannes  =====================
+   Tout ce que la personne voit autour de la vue 3D est ici. Le moteur (app.js) ne touche plus au décor :
+   il appelle seulement buildRibbon() (tout redessiner), msg()/notify() (informer) et tabClick() (changer d'espace). */
+const ICX={
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ cube:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"/>',
+ home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500"/>',
+ kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ save:'<path d="M5 3h11l3 3v15H5zM8 3v6h7V3M8 21v-7h8v7"/>',check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
+/* Icônes redessinées lors de l'audit de cohérence : chacune représente ce que dit son libellé (une icône = un sens). */
+const ICFIX={
+ team:'<circle cx="12" cy="8" r="3"/><path d="M6.500 20c0-3.300 2.500-5.500 5.500-5.500s5.500 2.200 5.500 5.500"/><circle cx="5.500" cy="9.500" r="2"/><path d="M1.500 18c0-2.300 1.600-4 4-4"/><circle cx="18.500" cy="9.500" r="2"/><path d="M22.500 18c0-2.300-1.600-4-4-4"/>',
+ publish:'<path d="M12 16V4M7.500 8.500L12 4l4.500 4.500M4 15v4.500h16V15"/>',
+ modeles:'<path d="M4 4h16v16H4zM4 9h16M10 9v11"/>',
+ logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+ resize:'<path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/>',
+ iso:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"/>',
+ front:'<path d="M4 9h12v11H4z" fill="currentColor" fill-opacity=".3"/><path d="M4 9l4-4h12v11l-4 4M16 9l4-4"/>',
+ top:'<path d="M4 9l4-4h12l-4 4z" fill="currentColor" fill-opacity=".3"/><path d="M4 9h12v11H4zM16 9l4-4v11l-4 4"/>',
+ right:'<path d="M16 9l4-4v11l-4 4z" fill="currentColor" fill-opacity=".3"/><path d="M4 9l4-4h12M4 9h12v11H4zM16 9l4-4"/>',
+ ortho:'<path d="M7 7h10v10H7zM2 9.500h5M2 12h5M2 14.500h5M17 9.500h5M17 12h5M17 14.500h5"/>',
+ ghost:'<path d="M5 5h10v10H5z"/><path d="M9 9h10v10H9z" stroke-dasharray="2.500 2"/>',
+ split:'<circle cx="12" cy="12" r="8"/><path d="M9.300 5.200v13.600M14.700 5.200v13.600"/>',
+ coupe:'<path d="M3 8h6v8H3zM15 8h6v8h-6z"/><path d="M12 4v16" stroke-dasharray="2.500 2.500"/>',
+ lash:'<path d="M4 20L20 4M4 4l16 16"/><circle cx="12" cy="12" r="3.400" stroke-width="2.400"/>',
+ cheville:'<path d="M8 4h8v5H8zM10 9v11M14 9v11"/>',
+ dof:'<path d="M12 3l9 16H3zM12 9v4.500M12 16.500h.01"/>',
+ lib:'<path d="M20 12a8 8 0 1 1-2.400-5.700M20 4v4.500h-4.500"/>',
+ play:'<path d="M7 4.500v15l12-7.500z"/>',
+ stepr:'<path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500M12 8v4l2.500 2"/>',
+ table:'<path d="M3 9h18M6 9v11M18 9v11M3 6h18"/>',
+ prepa:'<path d="M3 12h18M6 12v8M18 12v8M8 9h4M15 9h2.500"/>',
+ cuisine:'<path d="M3 8h18M5 8v12M19 8v12M5 15h14"/>',
+ etagere:'<path d="M5 3v18M19 3v18M5 8h14M5 14h14M5 20h14M8 8V5.500h3V8M13 14v-2.500h4V14"/>',
+ vaisselier:'<path d="M5 3h14v12H5zM12 3v12M5 15v6M19 15v6M9.500 9h.01M14.500 9h.01"/>',
+ feu:'<path d="M12 3c3 3 4 5 4 7.500a4 4 0 0 1-8 0c0-1.500.8-2.500 1.700-3.500M4 20l16-3M4 17l16 3"/>',
+ tfeu:'<path d="M3 13h18M6 13v7M18 13v7M12 3c2 2 2.700 3.300 2.700 5a2.700 2.700 0 0 1-5.400 0c0-1 .5-1.700 1.100-2.400"/>',
+ outgrp:'<path d="M4 4h9v9H4zM13 13l7 7M20 14v6h-6"/>',
+ csv:'<path d="M4 4h16v16H4zM4 9h16M4 14h16M10 4v16"/>'
+};
+function uiIcons(){if(!IC.bell){Object.assign(IC,ICX,ICFIX);delete IC.ai}}
+
+/* ---------- notifications : cartes qui s'empilent, puis rangées dans la cloche ---------- */
+const JOURNAL=[];let jNew=0;
+function notify(txt,ms=3200,o={}){
+ txt=String(txt==null?'':txt);if(!txt)return;
+ const kind=o.kind||(/^(Oups|Impossible|Erreur|Échec)|impossible\b|introuvable|n’a pas pu/i.test(txt)?'bad':/^(Connecté|Enregistré|Copié|Créé)/.test(txt)?'ok':'info');
+ JOURNAL.unshift({t:Date.now(),txt,kind});if(JOURNAL.length>40)JOURNAL.pop();jNew++;bellSync();
+ const box=document.getElementById('toasts');if(!box)return;
+ [...box.children].filter(c=>c.dataset.t===txt).forEach(c=>c.remove());
+ while(box.children.length>=3)box.firstChild.remove();
+ const d=document.createElement('div');d.className='toast '+kind;d.dataset.t=txt;
+ const s=document.createElement('span');s.textContent=txt;d.appendChild(s);
+ if(o.action){const b=document.createElement('button');b.textContent=o.action.label;b.onclick=()=>{d.remove();o.action.fn()};d.appendChild(b)}
+ box.appendChild(d);
+ const dur=o.sticky?0:kind=='bad'?Math.max(ms,7000):ms;
+ if(dur)setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),220)},dur);
+ return d}
+function bellSync(){const b=document.getElementById('bell');if(!b)return;const i=b.querySelector('i');if(i){i.hidden=!jNew;i.textContent=jNew>9?'9+':jNew}}
+function bellMenu(el){jNew=0;bellSync();const hh=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ menuAt(el,[{hd:'Messages récents'}].concat(JOURNAL.length?JOURNAL.slice(0,12).map(j=>({l:hh(j.t)+'  '+j.txt.slice(0,70),fn:()=>{}})):[{l:'Aucun message pour le moment',dis:1}]))}
+
+/* ---------- pannes : ce qui casse ne doit jamais emporter le travail ---------- */
+let lastErr='',lastErrT=0;
+function report(e,ctx){
+ const m=String(e&&e.message||e||'erreur').slice(0,200);if(/ResizeObserver loop|Script error\.?$/.test(m))return;
+ console.error('CathIA',ctx||'',e);const t=Date.now();if(m===lastErr&&t-lastErrT<4000)return;lastErr=m;lastErrT=t;
+ if(!__boot.ok)return;
+ notify('Oups : '+m+'. Votre travail est conservé ; si cela recommence, rechargez la page.',8000,{kind:'bad'})}
+addEventListener('error',e=>{if(e.target&&e.target!==window)return;report(e.error||e.message,'error')});
+addEventListener('unhandledrejection',e=>report(e.reason,'promesse'));
+
+/* ---------- espaces de travail (rail) ---------- */
+const SPACES={'Accueil':'Accueil','Mise en plan':'Plan','Nomenclature':'Nomenclature','Bibliothèque de modèles':'Modèles de référence','Modèles partagés':'Réalisations de la communauté','Esquisse':'Esquisse'};
+function vbarBuild(){uiIcons();const e=document.getElementById('rail');if(!e||typeof pages=='undefined')return;ensurePages();if(pages.some(p=>p.views.length))planOn=true;
+ const mdl=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',lib=viewTab=='Bibliothèque de modèles',com=viewTab=='Modèles partagés';
+ const b=(on,i,l,fn,t)=>`<button class="${on?'on':''}" onclick="${fn}" title="${esc(t||l)}"${on?' aria-current="page"':''}>${ic(i,24)}<span>${l}</span></button>`;
+ e.innerHTML=b(viewTab=='Accueil','home','Accueil',"tabClick('Accueil')",'Accueil : nouveau projet, reprendre, ouvrir')
+  +b(mdl,'cube','Modèle 3D',"tabClick(MODEL_TABS.includes(viewTab)?viewTab:'Créer')",'Modèle 3D : créer, assembler, façonner')
+  +b(viewTab=='Mise en plan','plan','Plan',"gotoPage(pages.some(p=>p.views.length)?Math.max(0,curPage):0)",'Mise en plan cotée')
+  +(expert?b(viewTab=='Nomenclature','nom','Nomenclature',"tabClick('Nomenclature')",'Nomenclature des pièces'):'')
+  +b(lib,'modeles','Modèles',"tabClick('Bibliothèque de modèles')",'Modèles de référence : établi, bancs, tables…')
+  +b(com,'team','Communauté',"tabClick('Modèles partagés')",'Réalisations publiées par d’autres groupes')
+  +'<span class="sp"></span>'+b(false,'help','Aide','help()','Comment ça marche ?');
+ const pg=document.getElementById('pgbar');
+ if(pg)pg.innerHTML=planOn?pages.map((p,i)=>`<button class="${viewTab=='Mise en plan'&&i==curPage?'p':''}" onclick="gotoPage(${i})" ondblclick="renamePage(${i})" title="Double-clic : renommer">${esc(p.name)}<span class="px" title="Fermer cette page" onclick="event.stopPropagation();closePlanPage(${i})">✕</span></button>`).join('')+'<button onclick="gotoPage(-1)" title="Nouvelle page">＋ Page</button>':''}
+
+/* ---------- en-tête : menus ---------- */
+const ck=(on,l)=>(on?'✓  ':'      ')+l;
+
+
+
+
+function shortcutsDlg(){modal(`<h3>Raccourcis clavier</h3><table class="bom"><tbody>${[['Ctrl + Z / Ctrl + Y','Annuler / rétablir'],['Ctrl + S','Enregistrer'],['Ctrl + D','Dupliquer la sélection'],['Ctrl + A','Tout sélectionner'],['Ctrl + G / Ctrl + Maj + G','Grouper / dégrouper'],['Suppr','Supprimer la sélection'],['F2','Renommer la pièce'],['Ctrl + clic','Ajouter ou retirer une pièce de la sélection'],['Maj + clic','Sélectionner une plage dans l’arborescence'],['Clic droit (appui long sur téléphone)','Menu de la pièce'],['Échap','Annuler l’action en cours'],['Molette, ↑ ↓ dans un champ','Régler une valeur (Maj ×10, Alt ×0,1)']].map(([k,v])=>`<tr><td class="n">${k}</td><td>${v}</td></tr>`).join('')}</tbody></table><div class="r"><button class="p" onclick="closeMd()">Fermer</button></div>`)}
+function aboutDlg(){modal(`<h3>CathIA</h3><p>Conception 3D de mobilier et d’installations de froissartage, avec plans cotés et liste du bois à couper.</p><p class="mu">Version ${CORE.version} · une application de la Fédération des Scouts et Guides Gay-Bleu (FSGGB).<br>Les projets restent dans ce navigateur, ou dans votre propre Drive si vous les y enregistrez.</p><div class="r"><button class="p" onclick="closeMd()">Fermer</button></div>`)}
+function exportDlg(){modal(`<h3>Exporter</h3><div class="bsx"><div class="bsl">${[['m3d','Image du modèle 3D (PNG)'],['m3p','Modèle 3D (PDF)'],['plan','Plan (PDF, toutes les pages)'],['pnp','Plan (PNG)'],['svg','Plan (SVG)'],['csv','Liste de matériel (CSV)']].map(([x,l])=>`<button onclick="bsPrev('${x}')">${l}</button>`).join('')}</div><div class="bsp" id="bsp"><p class="mu">Choisissez un format : l’aperçu s’affiche ici, tel qu’il sera exporté.</p></div></div><div class="r" style="margin-top:12px"><button onclick="closeMd()">Fermer</button></div>`);$('#mb').classList.add('wide')}
+function accountMenu(el){const L=AUTH.tok?[{hd:AUTH.email||'Connecté'},gasOK()?{l:'Mes projets (Drive)',ic:'drive',fn:()=>openDrive()}:null,{l:'Se déconnecter',ic:'logout',fn:()=>authOut()}]:[{l:'Se connecter',ic:'user',fn:()=>authDlg()}];menuAt(el,L)}
+
+/* ---------- en-tête : barre de droite et titre ---------- */
+function hdrBuild(){
+ uiIcons();
+ const hr=document.getElementById('hr');if(!hr)return;
+ const bt=(i,t,fn,dis,cls)=>`<button${cls?` class="${cls}"`:''} onclick="${fn}" title="${esc(t)}" aria-label="${esc(t)}"${dis?' disabled':''}>${ic(i,18)}</button>`;
+ hr.innerHTML=`<span id="saved" class="hide-s" style="font-size:12px;color:#aeb4e8;margin-right:6px"></span>`
+  +bt('undo','Annuler (Ctrl+Z)','undo()',!(Hi>0))+bt('redo','Rétablir (Ctrl+Y)','redo()',!(Hi<H.length-1))+bt('hist','Historique : revenir à une étape','histMenu(event)',!(H.length>1),'hide-s')
+  +'<span class="sep hide-s"></span>'
+  +`<button id="bell" onclick="bellMenu(this)" title="Messages récents" aria-label="Messages récents">${ic('bell',18)}<i hidden></i></button>`
+  +`<button class="${expert?'on':''} hide-s" onclick="toggleExpert()" title="${expert?'Mode expert actif : cliquez pour revenir au mode simple':'Mode simple : cliquez pour afficher les outils avancés (esquisse, formes, nomenclature)'}">${ic(expert?'expert':'expert0',18)}<span style="margin-left:6px">${expert?'Expert':'Simple'}</span></button>`
+  +bt('gear','Réglages','settingsDlg()',false,'hide-s')
+  +(gasOK()?(avatarHtml()||`<button onclick="accountMenu(this)" title="${AUTH.tok?esc(AUTH.email||'Compte'):'Se connecter'}" aria-label="Compte">${ic('user',18)}</button>`):'')
+;
+ const a=hr.querySelector('#avatar');if(a)a.onclick=function(){accountMenu(this)};
+ bellSync();savedMark(true)}
+let savedAt=0;
+function savedMark(keep){if(!keep)savedAt=Date.now();const e=document.getElementById('saved');if(e&&savedAt&&typeof objs!='undefined'&&objs.length)e.textContent='Enregistré automatiquement à '+new Date(savedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+(function(){const t=document.getElementById('ptitle');if(!t)return;
+ t.addEventListener('input',()=>{meta.titre=t.value;touch()});t.addEventListener('keydown',e=>{if(e.key=='Enter')t.blur()});t.addEventListener('blur',()=>{if(!t.value.trim()){meta.titre='Mon installation';t.value=meta.titre;touch()}})})();
+
+/* ---------- barre d'outils (ancien « ruban ») ---------- */
+function buildRibbon(){
+ uiIcons();
+ setTimeout(()=>{viewPanel();vbarBuild();projLbl();hdrBuild();const t=document.getElementById('ptitle');if(t&&document.activeElement!==t&&t.value!==meta.titre)t.value=meta.titre||''});
+ const M=document.body.classList,cm=M.contains('dm')?tool:M.contains('sk')?sk.tool:'';
+ if(!expert&&EXPERT_ONLY.includes(curTab))curTab=EXPERT_ONLY.includes(viewTab)?(viewTab='Opérations'):curTab;
+ if(!expert&&EXPERT_ONLY.includes(curTab))curTab='Opérations';
+ const act=(i,k)=>(k=='snap'&&snapOn)||(k=='hid'&&SHID())||(k=='axe'&&SAX())||(k=='dm3'&&showDims)||(k=='ortho'&&cam===camO)||(k=='ghost'&&ghost)||(k=='grid'&&gr.visible)||(k=='expert'&&expert)||(k=='nom'&&nom.show)||(k&&k==cm&&!['snap','hid','axe','dm3','ortho','ghost','grid','expert','nom'].includes(k));
+ const inModel=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',own=!inModel&&!['Accueil','Bibliothèque de modèles','Modèles partagés'].includes(viewTab)&&TABS[viewTab]?[viewTab]:[];
+ const tabs=['Fichier'].concat(inModel?['Édition','Créer','Opérations'].concat(expert?['Formes','Esquisse']:[]).concat(['Affichage']):own,['Aide']);
+ const key=tabs.includes(curTab)?curTab:tabs.includes(viewTab)?viewTab:'';document.getElementById('rb').classList.toggle('np',!key);
+ document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="t ${t==key?'on':''}${t=='Fichier'?' f':''}" role="tab" aria-selected="${t==key}" onclick="tabClick('${t}')">${esc(TNAME[t]||SPACES[t]||t)}</button>`).join('');
+ document.getElementById('rp').innerHTML=!key?'':TABS[key].filter(([g])=>expert||!g.startsWith('*')).map(([g,bs])=>`<div class="gp"><div class="gb">${bs.filter(b=>(expert||!['hid','axe','nom'].includes(b[3]))&&(b[3]!='cloud'||gasOK())).map(([i,l0,f,k,sp])=>{const l=typeof l0=='function'?l0():l0;const w=why(f),main=`<button class="rbt${act(i,k)?' act':''}${w?' dis':''}" onclick="${w?`msg(${esc(JSON.stringify(w))},5000)`:f}" title="${esc(l+(w?' — indisponible : '+w:''))}">${ic(i,28)}<span>${esc(l)}</span></button>`;return sp?`<span class="sb">${main}<button class="chv" title="Choisir le type" onclick="menuAt(this,SPLIT['${sp}'])">▾</button></span>`:main}).join('')}</div><div class="gl">${g.replace('*','')}</div></div>`).join('')}
+
+/* ---------- accueil ---------- */
+function homeShow(){uiIcons();const L=document.getElementById('hmv');if(!L)return;
+ let saved=null;try{const st=JSON.parse(localStorage.getItem(KEY));if(st&&st.objs&&st.objs.length)saved=st}catch(e){}
+ const d=saved&&saved.date?new Date(saved.date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'';
+ const card=(i,t,s,fn,cls)=>`<button class="hmc ${cls||''}" onclick="${fn}">${ic(i,34)}<span><b>${t}</b><small>${s}</small></span></button>`;
+ L.innerHTML=`<div class="home"><section class="hero"><div><h1>Concevez vos installations de froissartage</h1><p>Dessinez des traverses, assemblez-les en tenons et mi-bois, puis sortez le plan coté et la liste du bois à couper.</p><div class="cta">${saved?`<button class="p" onclick="tabClick('Créer');fit()">Reprendre « ${esc((saved.meta&&saved.meta.titre)||'Mon installation')} »</button><button onclick="objs.length?newProj():tabClick('Créer')">Nouveau modèle</button>`:`<button class="p" onclick="objs.length?newProj():tabClick('Créer')">Nouveau modèle 3D</button>`}<button onclick="tabClick('Bibliothèque de modèles')">Partir d’un modèle</button></div></div><div class="stage3d"><img src="table-x.png" width="960" height="720" alt="Table à pieds en X en perches, plateau clayonné : un des modèles de référence" decoding="async"></div></section>
+ <h2>Commencer</h2><div class="hmg">${saved?card('hist','Reprendre le projet en cours',`${saved.objs.length} pièces · enregistré le ${d}`,"tabClick('Créer');fit()",'last'):''}${card('cube','Nouveau modèle 3D','Partir d’une traverse, assembler, façonner',"objs.length?newProj():tabClick('Créer')")}${card('modeles','Partir d’un modèle','Établi, bancs, tables, étagères… à régler',"tabClick('Bibliothèque de modèles')")}${card('plan','Plan',pages.some(p=>p.views.length)?'Reprendre le plan coté':'Projections cotées et feuilles à imprimer',"gotoPage(pages.some(p=>p.views.length)?Math.max(0,curPage):0)")}</div>
+ <h2>Ouvrir</h2><div class="hmg">${card('open','Un fichier de cet appareil','.cathia.html, .json ou plan .svg','openProj()')}${gasOK()?card('drive','Mes projets (Drive)',AUTH.tok?'Connecté : '+esc(AUTH.email||''):'Vos projets, dans votre propre Drive','openDrive()'):''}${card('team','Réalisations de la communauté','Tente, table, mât… publiés par d’autres groupes',"tabClick('Modèles partagés')")}</div>
+ <h2>Comment ça marche</h2><ol class="steps"><li><b>Poser des traverses</b>Ajoutez un bois rond, réglez son diamètre et sa longueur.</li><li><b>Les placer</b>Flèches droites pour déplacer, flèches courbes pour tourner.</li><li><b>Assembler</b>Tenon, mi-bois, queue d’aronde ou chevilles : l’aperçu 3D montre la coupe.</li><li><b>Sortir le plan</b>Mise en plan cotée, liste du matériel, montage pas à pas.</li></ol>
+ <p class="foot"><a href="#" onclick="help();return false">Aide complète</a> · <a href="#" onclick="shortcutsDlg();return false">Raccourcis clavier</a></p></div>`;
+}
