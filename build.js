@@ -3,7 +3,8 @@
 const fs=require('fs'),cp=require('child_process'),path=require('path');
 const d=__dirname,rd=f=>fs.readFileSync(path.join(d,'src',f),'utf8');
 const css=rd('style.css').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s*\n\s*/g,'\n').trim();
-const shell=rd('shell.html').replace('/*@STYLE@*/',()=>css);
+const logo=(/const LOGO_SW='([^']+)'/.exec(rd('logo.js'))||[])[1]||'';
+const shell=rd('shell.html').replace('/*@STYLE@*/',()=>css).replace('@LOGO@',()=>logo);
 const FILES=['thumbs.js','logo.js','ui.js','app.js','extra.js','cloud.js','core.js'];
 const r=cp.spawnSync('npx',['-y','esbuild','--minify-whitespace','--charset=utf8','--log-level=warning'],{input:Buffer.concat(FILES.map(f=>Buffer.from(rd(f)+'\n'))),shell:true,maxBuffer:1<<28});
 if(r.status!==0){console.error(String(r.stderr));process.exit(1)}

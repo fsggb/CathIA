@@ -10,13 +10,14 @@
 window.__boot={ok:false,errs:[]};
 addEventListener('error',function(e){var t=e.target;if(t&&t!==window){if(t.src&&/cdn\.jsdelivr\.net/.test(t.src)){__boot.errs.push('Chargement impossible : '+t.src.replace(/^https?:\/\//,'').split('?')[0]);__boot.show&&__boot.show()}return}__boot.errs.push((e.message||'erreur')+(e.lineno?' (ligne '+e.lineno+')':''));if(!__boot.ok)__boot.show&&__boot.show()},true);
 addEventListener('unhandledrejection',function(e){__boot.errs.push(String(e.reason&&e.reason.message||e.reason||'erreur'))});
-__boot.show=function(){var f=document.getElementById('fatal');if(!f||__boot.shown)return;__boot.shown=1;var lib=__boot.errs.some(function(x){return /Chargement impossible/.test(x)});
+__boot.show=function(){var f=document.getElementById('fatal');if(!f||__boot.shown)return;var bt=document.getElementById('boot');if(bt)bt.remove();__boot.shown=1;var lib=__boot.errs.some(function(x){return /Chargement impossible/.test(x)});
  document.getElementById('fm').innerHTML=lib?'<p>Les bibliothèques 3D n’ont pas pu être chargées : la connexion internet est peut-être coupée ou filtrée.</p><p>Votre travail enregistré sur cet appareil n’est pas touché. Vérifiez la connexion, puis rechargez la page.</p>':'<p>Un incident a interrompu le démarrage. Votre travail enregistré sur cet appareil n’est pas touché.</p><p>Rechargez la page ; si cela recommence, utilisez « Récupérer mon projet » pour en garder une copie.</p>';
  document.getElementById('fd').textContent=__boot.errs.join('\n');f.classList.add('on')};
 __boot.save=function(){try{var t=localStorage.getItem('cathia.projet.v2');if(!t){alert('Aucun projet enregistré sur cet appareil.');return}var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='cathia-sauvegarde.json';document.body.appendChild(a);a.click();a.remove()}catch(e){alert('Récupération impossible : '+e.message)}};
 addEventListener('load',function(){setTimeout(function(){if(!__boot.ok){if(!__boot.errs.length)__boot.errs.push('Le programme ne s’est pas terminé.');__boot.show()}},1500)});
 </script>
 </head><body>
+<div id="boot" role="status" aria-live="polite" aria-label="Chargement de SoLeadWorks"><div class="bw"><img class="bl" src="@LOGO@" alt="SoLeadWorks"><div class="bs" aria-hidden="true"></div><p class="bt">Chargement de l’atelier 3D…</p></div></div>
 <header id="hdr">
  <a class="brand" href="./" title="Accueil de SoLeadWorks" onclick="if(window.tabClick){tabClick('Accueil');return false}"><img src="fsggb.png" alt=""><b>SoLeadWorks</b></a>
  <input id="ptitle" type="text" maxlength="80" aria-label="Titre du projet" placeholder="Titre du projet" autocomplete="off">
