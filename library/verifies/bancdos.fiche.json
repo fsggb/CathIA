@@ -1,0 +1,16 @@
+{
+ "nom": "Banc à dossier",
+ "type": "Assise / banc",
+ "dif": 2,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Montants arrière inclinés, assise en 2 demi-rondins, dossier fendu",
+ "date": "2026-12-01"
+}

@@ -1,0 +1,16 @@
+{
+ "nom": "Étagère",
+ "type": "Étagère / rangement",
+ "dif": 3,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Claies, quart de bois, filet",
+ "date": "2026-12-01"
+}

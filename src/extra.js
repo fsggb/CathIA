@@ -35,41 +35,48 @@ function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(
 function mkNet(par,name,P,yt,zr,xa,xb,railD){const segs=netDiamond(P,yt,zr,xa,xb,60,railD/2+3);if(!segs.length)return null;return mkObj('ph',{segs,d:2.5,kind:'filet'},null,name,'#cfc8b8',[0,0,0],[0,0,0],par)}
 
 /* ----- Table de prépa avec étagère : traverses continues, cadre haut en mi-bois partout, filets haut et bas, contreventement ----- */
-EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht,dc=q.dc,dr=q.dr||70,ty=q.etage=='filet'?'filet':q.etage=='tresse'?'tresse':'droit',mb=q.asm!='tenons',nbE=Math.max(1,Math.min(6,Math.round(q.nb||3)));
+EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht,dc=q.dc,dr=q.dr||70,ty=q.etage=='filet'?'filet':q.etage=='tresse'?'tresse':q.etage=='fendu'?'fendu':'droit',mb=q.asm!='tenons',nbE=Math.max(1,Math.min(6,Math.round(q.nb||3))),both=q.cote=='deux',nbb=Math.max(1,Math.min(3,Math.round(q.nbb||1)));
  if(Lp<800||Wp<400||H<400)throw new Error('Table trop petite.');if(dc<8||dc>20)throw new Error('Diamètre des claies : de 8 à 20 mm.');
  if(ht<H+500)throw new Error('La colonne doit dépasser le plan de travail d’au moins 50 cm.');
- const ep=dr/2,zt=H-ep,x0=60,x1=Lp-60,x2=x1+Wc,yt=(Wp-50)/2,rp=35,ztop=ht-25,zb=Math.round(H/2),e=mb?30:2,pl={};
- /* poteaux : 2 pieds côté gauche, 2 pieds hauts au milieu (table + étagère), 2 montants au bout */
- [[x0,zt+(mb?27:70),'Pied'],[x1,ztop+27,'Pied haut'],[x2,ztop+27,'Montant étagère']].forEach(([x,top,nm])=>[-1,1].forEach(s=>pl[x+','+s]=bar(`${nm} ${x==x0?'gauche':x==x1?'central':'droit'} ${s<0?'avant':'arrière'}`,P(x,s*yt,0),P(x,s*yt,top),70,a.id)));
+ const ep=dr/2,zt=H-ep,x0=60,x1=Lp-60,x2=x1+Wc,xl=x0-Wc,xs=both?xl:x0,yt=(Wp-50)/2,rp=35,ztop=ht-25,e=mb?30:2,pl={},zbs=Array.from({length:nbb},(_,i)=>Math.round(H*(i+1)/(nbb+1)));
+ if(zbs[0]<180)throw new Error('Plan de travail trop bas pour autant de plateaux dessous.');
+ /* poteaux : 2 pieds côté gauche (hauts s'il y a une colonne de chaque côté), 2 pieds hauts au milieu (table + étagère), 2 montants au bout */
+ const NM=x=>x==x0?(both?'central gauche':'gauche'):x==x1?'central':x==x2?'droit':'extrême gauche';
+ [[x0,both?ztop+27:zt+(mb?27:70),both?'Pied haut':'Pied'],[x1,ztop+27,'Pied haut'],[x2,ztop+27,'Montant étagère']].concat(both?[[xl,ztop+27,'Montant étagère']]:[]).forEach(([x,top,nm])=>[-1,1].forEach(s=>pl[x+','+s]=bar(`${nm} ${NM(x)} ${s<0?'avant':'arrière'}`,P(x,s*yt,0),P(x,s*yt,top),70,a.id)));
  const post=(x,s)=>pl[x+','+s],td=p=>Math.min(30,Math.round(crossMin(p)/3));
- /* traverses continues d'un bout à l'autre : mi-bois avec le premier poteau rencontré, tenon dans le dernier */
- const through=(name,z,d,ee)=>[-1,1].map(s=>bar(name,P(x0-rp-ee,s*yt,z),P(x2+rp+2,s*yt,z),d,a.id));
- const top=through('Traverse du plateau (continue)',zt,50,e),low=through('Traverse basse (continue)',zb,40,2);
- /* cadre du plan de travail : traverse de largeur côté pied gauche (mi-bois) */
- const C0=bar('Traverse haute (largeur)',P(x0,-yt-rp-e,mb?zt:zt-80),P(x0,yt+rp+e,mb?zt:zt-80),50,a.id),C1=bar('Traverse haute (largeur)',P(x1,-yt+5,zt-28),P(x1,yt-5,zt-28),50,a.id);
+ /* traverses continues d'un bout à l'autre : mi-bois avec les poteaux intermédiaires, tenon dans le dernier */
+ const through=(name,z,d,ee)=>[-1,1].map(s=>bar(name,P(xs-rp-ee,s*yt,z),P(x2+rp+2,s*yt,z),d,a.id));
+ const top=through('Traverse du plateau (continue)',both?zt:zt,50,both?2:e),lows=zbs.map(z=>through('Traverse basse (continue)',z,40,2));
+ const C0=both?bar('Traverse haute (largeur)',P(x0,-yt+5,zt-28),P(x0,yt-5,zt-28),50,a.id):bar('Traverse haute (largeur)',P(x0,-yt-rp-e,mb?zt:zt-80),P(x0,yt+rp+e,mb?zt:zt-80),50,a.id),C1=bar('Traverse haute (largeur)',P(x1,-yt+5,zt-28),P(x1,yt-5,zt-28),50,a.id);
  [-1,1].forEach((s,i)=>{const L=top[i];
-  if(mb){try{mkMibois(L,C0,{pc:50})}catch(er){console.error('mibois cadre',er)}try{TJ(post(x0,s),C0,{mort:'thru',d:td(post(x0,s))});drill(L,P(x0,s*yt,zt),[0,0,1],td(post(x0,s))+1,'Mortaise du tenon du pied')}catch(er){console.error('tenon cadre',er)}}
+  if(both){try{mkMiboisP(L,post(x0,s),{pc:50})}catch(er){console.error('mibois poteau gauche',er)}TJ(L,post(xl,s));TJ(C0,post(x0,s),{mort:'thru'})}
+  else if(mb){try{mkMibois(L,C0,{pc:50})}catch(er){console.error('mibois cadre',er)}try{TJ(post(x0,s),C0,{mort:'thru',d:td(post(x0,s))});drill(L,P(x0,s*yt,zt),[0,0,1],td(post(x0,s))+1,'Mortaise du tenon du pied')}catch(er){console.error('tenon cadre',er)}}
   else{TJ(L,post(x0,s));}
-  try{mkMibois(L,post(x1,s),{pc:50})}catch(er){console.error('mibois poteau central',er)}
+  try{mkMiboisP(L,post(x1,s),{pc:50})}catch(er){console.error('mibois poteau central',er)}
   TJ(L,post(x2,s));TJ(C1,post(x1,s),{mort:'thru'});
-  const B=low[i];TJ(B,post(x0,s));try{mkMibois(B,post(x1,s),{pc:50})}catch(er){console.error('mibois bas',er)}TJ(B,post(x2,s))});
- if(!mb){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
- /* plateau du plan de travail : claies/rondins fendus sur les traverses continues */
+  lows.forEach(lw=>{const B=lw[i];TJ(B,post(both?xl:x0,s));if(both){try{mkMiboisP(B,post(x0,s),{pc:50})}catch(er){console.error('mibois bas',er)}}try{mkMiboisP(B,post(x1,s),{pc:50})}catch(er){console.error('mibois bas',er)}TJ(B,post(x2,s))})});
+ if(!mb&&!both){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
+ /* plateau du plan de travail : rondins fendus sur les traverses continues */
  deckBuild(P,a,q,{x0,x1,yt,zt,dt:50,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails:top});
- /* étagères de la colonne : une étagère prolonge TOUJOURS le plan de travail (mêmes traverses continues, plus solide), puis nb étagères régulièrement réparties au-dessus */
- const ox=P(0,0,0)[0],r0=top[0].pos[0]-ox,c2={x0:x1,x1:x2,yt,rp,pl,tall:x1},hs=ztop-H;
+ /* étagères des colonnes : une étagère prolonge TOUJOURS le plan de travail (mêmes traverses continues), puis nb étagères régulièrement réparties au-dessus */
+ const hs=ztop-H;
  if(hs/(nbE+1)<200)throw new Error('Trop d’étagères au-dessus du plan : il faut au moins 20 cm entre deux étagères. Réduisez leur nombre ou augmentez la hauteur de la colonne.');
- [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,nm=sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i,zz=sh?zt:z,
-  rl=sh?top:[-1,1].map(s=>{const b=bar('Traverse '+nm,P(x1+5,s*yt,z),P(x2+rp+2,s*yt,z),50,a.id);TJ(b,post(x1,s),{mort:'thru'});TJ(b,post(x2,s));return b});
-  if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
-  else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
-  else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true,simple:true});
-  else mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,x1+rp+8,x2-rp-8,50)});
- /* filet du bas : sous le plan de travail ET dans la colonne, sur les traverses basses continues, au plan médian des traverses */
- {const du=q.dessous||'filet';if(du=='filet')mkNet(newAsm('Filet du bas',a.id).id,'Filet de ficelle (bas)',P,yt,zb,x0+rp+8,x2-rp-8,40);else if(du=='droit')deckBuild(P,a,q,{x0,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous (claies droites)',rails:low});else if(du=='fendu')fenduDeck(P,a,q,{x0,x1:x2,yt,rp,pl,dc,dt:40},zb,'plateau du dessous (planches fendues)',low)}
- /* dessus de la colonne : cadre en mi-bois sur les DEUX côtés, filet dessus */
- const tf=topFrame(P,a,q,{x0:x1,x1:x2,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
- mkNet(newAsm('Filet du haut',a.id).id,'Filet de ficelle (haut)',P,yt,ztop,x1+rp+8,x2-rp-8,50);
+ const colonne=(xa,xb,right)=>{const c2={x0:xa,x1:xb,yt,rp,pl,tall:right?xa:xb};
+  [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,nm=(right?'':'gauche ')+(sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i),zz=sh?zt:z,
+   rl=sh?top:[-1,1].map(s=>{const b=right?bar('Traverse '+nm,P(xa+5,s*yt,z),P(xb+rp+2,s*yt,z),50,a.id):bar('Traverse '+nm,P(xa-rp-2,s*yt,z),P(xb-5,s*yt,z),50,a.id);TJ(b,post(right?xa:xb,s),{mort:'thru'});TJ(b,post(right?xb:xa,s));return b});
+   if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
+   else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
+   else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true});
+   else mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,xa+rp+8,xb-rp-8,50)});
+  /* dessus de la colonne : cadre en mi-bois sur les deux côtés, filet dessus */
+  topFrame(P,a,q,{x0:xa,x1:xb,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
+  mkNet(newAsm('Filet du haut'+(right?'':' (gauche)'),a.id).id,'Filet de ficelle (haut)',P,yt,ztop,xa+rp+8,xb-rp-8,50)};
+ colonne(x1,x2,true);if(both)colonne(xl,x0,false);
+ /* plateaux sous le plan : sur les traverses basses continues, sous le plan ET dans la colonne */
+ {const du=q.dessous||'filet';zbs.forEach((zb,k)=>{const nmk=nbb>1?' '+(k+1):'';
+  if(du=='filet')mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);
+  else if(du=='droit')deckBuild(P,a,q,{x0:xs,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous'+nmk+' (claies droites)',rails:lows[k]});
+  else if(du=='fendu')fenduDeck(P,a,q,{x0:xs,x1:x2,yt,rp,pl,dc,dt:40},zb,'plateau du dessous'+nmk+' (planches fendues)',lows[k])})}
  /* colonne à gauche : on tourne tout l'ensemble de 180° autour de la verticale */
  if(q.cote=='gauche'){const L=piecesOf(a.id),[mn,mx]=bounds(L),cc=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,0],R=new THREE.Matrix4().makeTranslation(cc[0],cc[1],0).multiply(new THREE.Matrix4().makeRotationZ(Math.PI)).multiply(new THREE.Matrix4().makeTranslation(-cc[0],-cc[1],0));
   L.forEach(o=>{const M0=new THREE.Matrix4().compose(new THREE.Vector3(...o.pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rot[0]*D,o.rot[1]*D,o.rot[2]*D,'ZYX')),new THREE.Vector3(1,1,1));setMat(o,R.clone().multiply(M0))})}};

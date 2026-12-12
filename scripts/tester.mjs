@@ -176,6 +176,13 @@ try {
   verifier('aucune erreur JavaScript (plan)', p.erreurs.length === 0, p.erreurs);
   await p.close();
 
+  console.log('Modèles de référence stockés dans le dépôt (.slw.html)');
+  p = await ouvrir(b, 1440, 900); await p.evaluate(() => { tabClick('Bibliothèque de modèles') }); await p.waitForTimeout(2500);
+  const ref = await p.evaluate(() => ({ cartes: document.querySelectorAll('.lbc').length, perso: document.querySelectorAll('.lbc .chp').length }));
+  verifier('les modèles de référence viennent de fichiers du dépôt, avec « Personnaliser… »', ref.perso >= 8, ref);
+  const ouv = await p.evaluate(async () => { const it = LIBDATA.verified.find(x => x.id == 'cuisine'); await openShared('verified', 'cuisine', 'Table'); await new Promise(r => setTimeout(r, 2500)); return { fichier: it && it.html, pieces: objs.length } });
+  verifier('un modèle de référence s’ouvre en entier depuis son fichier .slw.html', /\.slw\.html$/.test(ouv.fichier) && ouv.pieces > 100, ouv);
+  await p.close();
   console.log('Communauté (lue depuis le dépôt) et notifications');
   p = await ouvrir(b, 1440, 900, async pg => {
     await pg.route('**/library/index.json*', rt => rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ verified: [], community: [{ id: 'banc-test', name: 'Banc de test', fiche: { type: 'Table', dif: 2, u: ['t'], par: ['j'], h: 3, desc: 'Banc d’essai' }, t: 1, html: 'library/communaute/banc-test.cathia.html', thumb: '' }] }) }));

@@ -1,0 +1,18 @@
+{
+ "nom": "Banc court",
+ "type": "Assise / banc",
+ "dif": 1,
+ "u": [
+  "louveteaux",
+  "louvettes",
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Rondin fendu sur 4 pieds",
+ "date": "2026-12-01"
+}

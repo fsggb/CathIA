@@ -384,3 +384,21 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 .tl button{flex:1 1 60px;min-width:56px}.tl button svg{width:40px;height:27px}
 .tl button[data-tk="nb"]{flex:1 1 44px;min-width:44px}
 .tll{margin:3px 0 3px}.tl{margin-bottom:5px}
+
+/* ---------- ruban façon Office : onglets blancs, onglet actif fondu dans le ruban ---------- */
+#rb{background:#fff;border-bottom:1px solid #cfd3e2;box-shadow:0 1px 3px rgba(20,25,70,.08)}
+#tabs{background:linear-gradient(#fff calc(100% - 1px),#cfd3e2 0);padding:6px max(14px,env(safe-area-inset-right,0)) 0 10px;gap:1px}
+#tabs button.t{border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;background:none;padding:7px 16px;color:#33374d;font-weight:500;margin:0}
+#tabs button.t:hover{background:#eceffa;color:var(--navy)}
+#tabs button.t.on{background:#f7f8fd;border-color:#cfd3e2;color:var(--navy);font-weight:600;box-shadow:inset 0 3px 0 var(--gold)}
+#tabs button.t.f{background:var(--navy);color:#fff;border-radius:4px 4px 0 0;font-weight:600;margin-right:8px;padding:7px 20px}
+#tabs button.t.f:hover{background:#0a1180}
+#tabs button.t.f.on{box-shadow:inset 0 -3px 0 var(--gold);border-color:var(--navy)}
+#rp{background:#f7f8fd;border-top:0;min-height:86px;padding:6px max(14px,env(safe-area-inset-right,0)) 4px 10px}
+.gp{padding:0 8px;border-right:1px solid #d9dcea}
+.gl{font-size:11px;color:#5a5f78;margin-top:2px}
+.rbt{border-radius:4px;width:72px;padding:5px 3px}
+.rbt:hover:not(:disabled){background:#e4e9fb;border-color:#b9c3ec}
+.rbt.act{background:#d3dcfa;border-color:#8fa0e6}
+.chp{margin-left:6px;padding:1px 8px;font-size:11px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer;vertical-align:middle}.chp:hover{background:#eceffa}
+.tl button svg{width:44px;height:28px}.tl button{padding:4px 3px 3px;gap:2px}.tl button.on{padding:3px 2px 2px}.tll{margin:2px 0 2px}.tl{margin-bottom:3px;gap:5px}
