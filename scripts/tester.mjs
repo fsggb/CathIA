@@ -74,7 +74,7 @@ try {
   verifier('liste du matériel', r.ok && r.lignes.length >= 2, r);
   r = await cmd(p, 'controle.collisions');
   verifier('collisions', r.ok && typeof r.nombre === 'number', r);
-  r = await cmd(p, 'projet.informations', { titre: 'Banc de test', societe: 'Groupe test' });
+  r = await cmd(p, 'projet.informations', { titre: 'Banc de test' });
   verifier('titre du projet', r.ok && r.projet.titre === 'Banc de test' && await p.evaluate(() => document.getElementById('ptitle').value) === 'Banc de test', r);
   r = await cmd(p, 'modele.creer', { modele: 'banc', reglages: { L: 1600 } });
   verifier('construire un modèle de référence', r.ok && r.pieces >= 5, r);
@@ -211,6 +211,27 @@ try {
   verifier('mi-bois : seul le décollement ; chevillé : rigide', dd.mibois === '5::Tz' && dd.miboisPeg === '6::', dd);
   verifier('cheville seule : seule la rotation autour d’elle', dd.cheville === '5:Rz:', dd);
   verifier('brêlage en X ≠ brêlage droit', dd.lashX !== dd.lashD, dd);
+  await p.close();
+
+  console.log('Cartouche, vues et images redimensionnables');
+  p = await ouvrir(b, 1440, 900);
+  await cmd(p, 'modele.creer', { modele: 'etabli' });
+  await p.evaluate(() => { tabClick('Mise en plan'); });
+  await p.waitForTimeout(600);
+  const ct = await p.evaluate(() => { const t = SG.textContent; return { champs: ['TITRE', 'N° DE PLAN', 'DESSINÉ PAR', 'DATE', 'ÉCHELLE', 'FEUILLE', 'FORMAT', 'PROJECTION'].every(x => t.includes(x)), absents: !/SOCIÉTÉ|MATIÈRE|INDICE/.test(t), eur: /EUROPÉENNE/.test(t) }; });
+  verifier('cartouche : champs utiles, sans société, matière ni indice', ct.champs && ct.absents, ct);
+  verifier('cartouche : symbole de projection européenne', ct.eur);
+  const vr = await p.evaluate(() => { selV = views[0]; draw(); const h = SG.querySelector('.vh[data-h="se"]'); return !!h && SG.querySelectorAll('.vh').length === 8 && h.style.cursor === 'nwse-resize'; });
+  verifier('une vue sélectionnée a 8 poignées de redimensionnement', vr);
+  const h = await p.evaluate(() => { const r = SG.querySelector('.vh[data-h="se"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, views[0].s, views[0].W * views[0].s]; });
+  await p.mouse.move(h[0], h[1]); await p.mouse.down(); await p.mouse.move(h[0] + 60, h[1] + 40, { steps: 5 }); await p.mouse.up();
+  const s1 = await p.evaluate(() => [views[0].s, views[0].W * views[0].s]);
+  verifier('glisser une poignée de vue change son échelle (la vue grandit)', s1[0] > h[2] && s1[1] > h[3], [h, s1]);
+  const cur = await p.evaluate(() => { shots.push({ id: sid++, x: 200, y: 60, w: 60, h: 40, src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', nm: 'x', img: 1, rot: 45, c: [0, 0, 0, 0] }); selS = shots[shots.length - 1]; selV = null; draw(); const g = {}; SG.querySelectorAll('.sh .shh').forEach(e => g[e.dataset.h] = e.style.cursor); return g; });
+  verifier('image tournée de 45° : les curseurs suivent le sens réel d’étirement', cur.nw === 'ns-resize' && cur.n === 'nesw-resize' && cur.e === 'nwse-resize' && cur.se === 'ns-resize', cur);
+  const cur0 = await p.evaluate(() => { shots[shots.length - 1].rot = 0; draw(); const g = {}; SG.querySelectorAll('.sh .shh').forEach(e => g[e.dataset.h] = e.style.cursor); return g; });
+  verifier('image droite : curseurs usuels', cur0.nw === 'nwse-resize' && cur0.ne === 'nesw-resize' && cur0.e === 'ew-resize' && cur0.n === 'ns-resize', cur0);
+  verifier('aucune erreur JavaScript (cartouche)', p.erreurs.length === 0, p.erreurs);
   await p.close();
 
   console.log('Téléphone (390 px)');
