@@ -35,10 +35,10 @@ function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(
 function mkNet(par,name,P,yt,zr,xa,xb,railD){const segs=netDiamond(P,yt,zr,xa,xb,60,railD/2+3);if(!segs.length)return null;return mkObj('ph',{segs,d:2.5,kind:'filet'},null,name,'#cfc8b8',[0,0,0],[0,0,0],par)}
 
 /* ----- Table de prépa avec étagère : traverses continues, cadre haut en mi-bois partout, filets haut et bas, contreventement ----- */
-EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht,dc=q.dc,dr=q.dr||70,ty=q.etage=='filet'?'filet':'claies',mb=q.asm!='tenons';
+EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht,dc=q.dc,dr=q.dr||70,ty=q.etage=='filet'?'filet':q.etage=='tresse'?'tresse':'droit',mb=q.asm!='tenons',nbE=Math.max(1,Math.min(6,Math.round(q.nb||3)));
  if(Lp<800||Wp<400||H<400)throw new Error('Table trop petite.');if(dc<8||dc>20)throw new Error('Diamètre des claies : de 8 à 20 mm.');
  if(ht<H+500)throw new Error('La colonne doit dépasser le plan de travail d’au moins 50 cm.');
- const ep=dr/2,zt=H-ep,x0=60,x1=Lp-60,x2=x1+Wc,yt=(Wp-50)/2,rp=35,ztop=ht-25,zb=Math.round(H/2)-35,e=mb?30:2,pl={};
+ const ep=dr/2,zt=H-ep,x0=60,x1=Lp-60,x2=x1+Wc,yt=(Wp-50)/2,rp=35,ztop=ht-25,zb=Math.round(H/2),e=mb?30:2,pl={};
  /* poteaux : 2 pieds côté gauche, 2 pieds hauts au milieu (table + étagère), 2 montants au bout */
  [[x0,zt+(mb?27:70),'Pied'],[x1,ztop+27,'Pied haut'],[x2,ztop+27,'Montant étagère']].forEach(([x,top,nm])=>[-1,1].forEach(s=>pl[x+','+s]=bar(`${nm} ${x==x0?'gauche':x==x1?'central':'droit'} ${s<0?'avant':'arrière'}`,P(x,s*yt,0),P(x,s*yt,top),70,a.id)));
  const post=(x,s)=>pl[x+','+s],td=p=>Math.min(30,Math.round(crossMin(p)/3));
@@ -56,15 +56,15 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  if(!mb){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
  /* plateau du plan de travail : claies/rondins fendus sur les traverses continues */
  deckBuild(P,a,q,{x0,x1,yt,zt,dt:50,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails:top});
- /* étagère au niveau du plan de travail : claies sur les MÊMES traverses continues (deuxième encoche en quart de bois) */
+ /* étagères de la colonne : réparties régulièrement ; celle qui tombe au niveau du plan de travail réutilise ses traverses continues */
  const ox=P(0,0,0)[0],r0=top[0].pos[0]-ox,c2={x0:x1,x1:x2,yt,rp,pl,tall:x1};
- if(ty=='claies')deckBuild(P,a,q,{...c2,zt,dt:50,dc,nm:'étagère au niveau du plan (claies droites)',rails:top});
- else mkNet(newAsm('Filet étagère au niveau du plan',a.id).id,'Filet de ficelle',P,yt,zt,x1+rp+8,x2-rp-8,50);
- /* étagère intermédiaire éventuelle (1,5 fois la hauteur du plan) : traverses propres, tenonnées */
- [1.5*H].filter(z=>z<ztop-250).forEach(z=>{z=Math.round(z);const rl=[-1,1].map(s=>{const b=bar('Traverse étagère haute',P(x1+5,s*yt,z),P(x2+rp+2,s*yt,z),50,a.id);TJ(b,post(x1,s),{mort:'thru'});TJ(b,post(x2,s));return b});
-  if(ty=='claies')deckBuild(P,a,q,{...c2,zt:z,dt:50,dc,nm:'étagère haute (claies droites)',rails:rl});else mkNet(newAsm('Filet étagère haute',a.id).id,'Filet de ficelle',P,yt,z,x1+rp+8,x2-rp-8,50)});
+ Array.from({length:nbE},(_,i)=>Math.round(ht*(i+1)/(nbE+1))).filter(z=>z<ztop-250).forEach((z,i)=>{const sh=Math.abs(z-H)<2,nm='étagère '+(i+1)+(sh?' (au niveau du plan)':''),zz=sh?zt:z,
+  rl=sh?top:[-1,1].map(s=>{const b=bar('Traverse '+nm,P(x1+5,s*yt,z),P(x2+rp+2,s*yt,z),50,a.id);TJ(b,post(x1,s),{mort:'thru'});TJ(b,post(x2,s));return b});
+  if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
+  else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true});
+  else mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,x1+rp+8,x2-rp-8,50)});
  /* filet du bas : sous le plan de travail ET dans la colonne, sur les traverses basses continues, au plan médian des traverses */
- mkNet(newAsm('Filet du bas',a.id).id,'Filet de ficelle (bas)',P,yt,zb,x0+rp+8,x2-rp-8,40);
+ {const du=q.dessous||'filet';if(du=='filet')mkNet(newAsm('Filet du bas',a.id).id,'Filet de ficelle (bas)',P,yt,zb,x0+rp+8,x2-rp-8,40);else if(du=='droit')deckBuild(P,a,q,{x0,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous (claies droites)',rails:low})}
  /* dessus de la colonne : cadre en mi-bois sur les DEUX côtés, filet dessus */
  const tf=topFrame(P,a,q,{x0:x1,x1:x2,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
  mkNet(newAsm('Filet du haut',a.id).id,'Filet de ficelle (haut)',P,yt,ztop,x1+rp+8,x2-rp-8,50);
