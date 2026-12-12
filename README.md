@@ -43,3 +43,11 @@ Propriétés du script Apps Script à renseigner : `GOOGLE_CLIENT_ID`, `GOOGLE_C
 ## Publication
 
 CathIA est publié par **GitHub Pages** (`.github/workflows/pages.yml`) à chaque fusion sur `main` : `https://fsggb.github.io/CathIA/`. Après une modification de `src/`, lancer `node build.js` (régénère `index.html`) puis `node scripts/tester.mjs` avant de fusionner. Cloudflare n'est plus utilisé. Les versions sont des *releases* GitHub (v1.0.0 : refonte de l'interface et cœur de commandes).
+
+## Communauté (bibliothèque partagée)
+
+Les modèles de la communauté sont des fichiers du dépôt : `library/communaute/<nom>.cathia.html` + `<nom>.fiche.json` (ou un sous-dossier `<nom>/` avec `modele.cathia.html`, `fiche.json`, `vignette.png`). Les modèles validés par l'équipe vont dans `library/verifies/`. `scripts/indexer-bibliotheque.mjs` recalcule `library/index.json` à chaque publication du site. Pour proposer un modèle : Fichier › Proposer à la communauté, puis déposer les deux fichiers téléchargés dans le dépôt (demande de fusion, validée par l'équipe).
+
+## Google Drive
+
+« Enregistrer dans Drive » utilise la connexion Google directe (Google Identity Services, accès `drive.file` : seulement les fichiers créés par l'application, dans un dossier `CathIA` de votre Drive). L'origine du site doit être autorisée dans le client OAuth Google (projet intranet-general, client « Intranet general - Web »).

@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - run: node scripts/indexer-bibliotheque.mjs
       - run: |
           mkdir build
           cp index.html sw.js table-x.png fsggb.png CathIA.jpg .nojekyll build/
