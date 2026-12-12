@@ -126,11 +126,11 @@ function buildRibbon(){
  uiIcons();
  setTimeout(()=>{viewPanel();vbarBuild();projLbl();hdrBuild();const t=document.getElementById('ptitle');if(t&&document.activeElement!==t&&t.value!==meta.titre)t.value=meta.titre||''});
  const M=document.body.classList,cm=M.contains('dm')?tool:M.contains('sk')?sk.tool:'';
- if(!expert&&EXPERT_ONLY.includes(curTab))curTab=EXPERT_ONLY.includes(viewTab)?(viewTab='Opérations'):curTab;
- if(!expert&&EXPERT_ONLY.includes(curTab))curTab='Opérations';
+ if(!expert&&EXPERT_ONLY.includes(curTab))curTab=EXPERT_ONLY.includes(viewTab)?(viewTab='Créer'):curTab;
+ if(!expert&&EXPERT_ONLY.includes(curTab))curTab='Créer';
  const act=(i,k)=>(k=='snap'&&snapOn)||(k=='hid'&&SHID())||(k=='axe'&&SAX())||(k=='dm3'&&showDims)||(k=='ortho'&&cam===camO)||(k=='ghost'&&ghost)||(k=='grid'&&gr.visible)||(k=='expert'&&expert)||(k=='nom'&&nom.show)||(k&&k==cm&&!['snap','hid','axe','dm3','ortho','ghost','grid','expert','nom'].includes(k));
  const inModel=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',own=!inModel&&!['Accueil','Bibliothèque de modèles','Modèles partagés'].includes(viewTab)&&TABS[viewTab]?[viewTab]:[];
- const tabs=['Fichier'].concat(inModel?['Édition','Créer','Opérations'].concat(expert?['Formes','Esquisse']:[]).concat(['Affichage']):own,['Aide']);
+ const tabs=['Fichier'].concat(inModel?['Édition','Créer'].concat(expert?['Formes','Esquisse']:[]).concat(['Affichage']):own,['Aide']);
  const key=tabs.includes(curTab)?curTab:tabs.includes(viewTab)?viewTab:'';document.getElementById('rb').classList.toggle('np',!key);
  document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="t ${t==key?'on':''}${t=='Fichier'?' f':''}" role="tab" aria-selected="${t==key}" onclick="tabClick('${t}')">${esc(TNAME[t]||SPACES[t]||t)}</button>`).join('');
  document.getElementById('rp').innerHTML=!key?'':TABS[key].filter(([g])=>expert||!g.startsWith('*')).map(([g,bs])=>`<div class="gp"><div class="gb">${bs.filter(b=>(expert||!['hid','axe','nom'].includes(b[3]))&&(b[3]!='cloud'||gasOK())).map(([i,l0,f,k,sp])=>{const l=typeof l0=='function'?l0():l0;const w=why(f),main=`<button class="rbt${act(i,k)?' act':''}${w?' dis':''}" onclick="${w?`msg(${esc(JSON.stringify(w))},5000)`:f}" title="${esc(l+(w?' — indisponible : '+w:''))}">${ic(i,28)}<span>${esc(l)}</span></button>`;return sp?`<span class="sb">${main}<button class="chv" title="Choisir le type" onclick="menuAt(this,SPLIT['${sp}'])">▾</button></span>`:main}).join('')}</div><div class="gl">${g.replace('*','')}</div></div>`).join('')}

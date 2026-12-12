@@ -110,7 +110,7 @@ const CORE=(()=>{
    historique:{annuler:typeof Hi!='undefined'&&Hi>0,retablir:typeof Hi!='undefined'&&Hi<H.length-1,etapes:H.length},
    repere:'X et Y horizontaux, Z vers le haut ; toutes les longueurs en mm ; rotations en degrés',plan:{pages:pages.map(p=>({nom:p.name,vues:p.views.length}))}}
  }
- const ESPACES={accueil:'Accueil',modele:'Créer',facons:'Opérations',plan:'Mise en plan',nomenclature:'Nomenclature',bibliotheque:'Bibliothèque de modèles',partages:'Modèles partagés',esquisse:'Esquisse',formes:'Formes'};
+ const ESPACES={accueil:'Accueil',modele:'Créer',facons:'Créer',plan:'Mise en plan',nomenclature:'Nomenclature',bibliotheque:'Bibliothèque de modèles',partages:'Modèles partagés',esquisse:'Esquisse',formes:'Formes'};
  const espaceActuel=()=>{const k=Object.keys(ESPACES).find(k=>ESPACES[k]==viewTab);return k||'modele'};
  /* ---------- commandes : projet ---------- */
  def('projet.resume','Résumé du projet','Projet','Titre, nombre de pièces, encombrement, collisions et liste du matériel.',{limite:T.int('nombre de pièces à détailler (300 par défaut)',{min:1,max:2000})},p=>etat(p),{lecture:true});

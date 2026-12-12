@@ -180,6 +180,39 @@ try {
   verifier('connexion Drive : pas d’appel à l’ancien serveur', await p.evaluate(() => gcall('x').then(() => false, e => /plus disponible/.test(e.message))));
   await p.close();
 
+  console.log('Menu d’action sur écran de PC (rien de masqué, pas de défilement)');
+  for (const [W, H] of [[1366, 768], [1440, 900], [1920, 1080]]) {
+    p = await ouvrir(b, W, H);
+    await p.evaluate(async () => { const x = cathia.execute; await x('piece.ajouter_traverse', { nom: 'Pied', diametre: 80, de: [0, 0, 0], vers: [0, 0, 900] }); await x('piece.ajouter_traverse', { nom: 'Barre', diametre: 60, de: [-400, 0, 600], vers: [400, 0, 600] }); await x('piece.ajouter_traverse', { nom: 'Barre2', diametre: 60, de: [-400, 300, 600], vers: [400, 300, 600] }); tabClick('Créer'); });
+    const noms = await p.evaluate(() => [...document.querySelectorAll('#tabs button.t')].map(b => b.textContent.trim()));
+    verifier(`${W}×${H} : un seul onglet « Construire » (plus de Créer / Opérations séparés)`, noms.includes('Construire') && !noms.includes('Créer') && !noms.some(n => /Façonner/.test(n)), noms);
+    const eq = await p.evaluate(() => (TABS['Créer'].find(g => g[0] == 'Assemblages') || [0, []])[1].some(b => b[0] == 'equerre'));
+    verifier(`${W}×${H} : l’équerre est dans les assemblages`, eq);
+    const cas = [['tenon', 'asmStart("hache")'], ['mi-bois', 'asmStart("mibois")'], ['aronde', 'asmStart("aronde")'], ['cheville', 'asmStart("cheville")'], ['brêlage', 'asmStart("lash")'], ['équerre', 'equerreWin()'], ['fendre', 'fendreWin()'], ['quart', 'quartWin()'], ['couper', 'coupeWin()'], ['pointe', 'pointeWin()']];
+    for (const [nom, js] of cas) {
+      const r = await p.evaluate(async js => {
+        const W = objs.filter(isWood); select(js.startsWith('asm') || js.startsWith('equerre') ? W.slice(0, 2) : [W[0]]); eval(js); await new Promise(r => setTimeout(r, 700));
+        const q = s => document.querySelector(s), vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1 };
+        const f = q('.ofs'), out = { defil: f ? f.scrollHeight - f.clientHeight : -1, ok: vis(q('#mok')), vue: vis(q('#ov')), schema: !!q('#osch svg') ? vis(q('#osch')) : true, dof: !!q('#odof .dofw'), osd: q('.osd') ? q('.osd').scrollHeight - q('.osd').clientHeight : 0 };
+        try { closeMd() } catch (e) { } return out;
+      }, js);
+      verifier(`${W}×${H} ${nom} : formulaire sans défilement, boutons et aperçu visibles`, r.defil <= 2 && r.ok && r.vue && r.schema, r);
+      if (/tenon|mi-bois|aronde|cheville|brêlage|équerre/.test(nom)) verifier(`${W}×${H} ${nom} : degrés de liberté affichés en schéma`, r.dof, r);
+    }
+    verifier(`${W}×${H} : aucune erreur JavaScript`, p.erreurs.length === 0, p.erreurs);
+    await p.close();
+  }
+  console.log('Degrés de liberté propres à chaque assemblage');
+  p = await ouvrir(b, 1440, 900);
+  const dd = await p.evaluate(() => { const g = (k, o) => { const d = dofD(k, o); return d.lock.length + ':' + d.free.join('') + ':' + d.half.join('') }; return { tenon: g('tenon'), plat: g('plat'), aronde: g('aronde'), mibois: g('mibois'), miboisPeg: g('mibois', { peg: 1 }), cheville: g('cheville'), lashX: g('lash', { ltype: 'x' }), lashD: g('lash', { ltype: 'droit' }) } });
+  verifier('tenon rond : 4 bloqués, tour libre, sortie à sens unique', dd.tenon === '4:Rz:Tz', dd);
+  verifier('tenon plat : la rotation est aussi bloquée', dd.plat === '5::Tz', dd);
+  verifier('queue d’aronde : seule la coulisse est libre', dd.aronde === '5:Ty:', dd);
+  verifier('mi-bois : seul le décollement ; chevillé : rigide', dd.mibois === '5::Tz' && dd.miboisPeg === '6::', dd);
+  verifier('cheville seule : seule la rotation autour d’elle', dd.cheville === '5:Rz:', dd);
+  verifier('brêlage en X ≠ brêlage droit', dd.lashX !== dd.lashD, dd);
+  await p.close();
+
   console.log('Téléphone (390 px)');
   p = await ouvrir(b, 390, 800);
   verifier('pas de défilement horizontal de la page', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await p.evaluate(() => document.documentElement.scrollWidth));
