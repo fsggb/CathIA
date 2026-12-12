@@ -1,0 +1,16 @@
+{
+ "nom": "Vaisselier",
+ "type": "Vaisselier",
+ "dif": 3,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Largeur de bassine, filet de 3 cm",
+ "date": "2026-12-01"
+}

@@ -1,0 +1,16 @@
+{
+ "nom": "Table à pieds en X",
+ "type": "Table",
+ "dif": 3,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "X, claies tressées / droites / filet",
+ "date": "2026-12-01"
+}

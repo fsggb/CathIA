@@ -1,0 +1,16 @@
+{
+ "nom": "Banc à dossier (diagonales)",
+ "type": "Assise / banc",
+ "dif": 2,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Diagonales pied + dossier, assise rondin à tenons plats",
+ "date": "2026-12-01"
+}

@@ -1,0 +1,15 @@
+{
+ "nom": "Table de prépa avec étagère",
+ "type": "Table de prépa",
+ "dif": 4,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Plan 90 cm + colonne, étagères tous les 45 cm",
+ "date": "2026-12-01"
+}

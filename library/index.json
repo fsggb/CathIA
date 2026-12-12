@@ -1,4 +1,225 @@
 {
  "community": [],
- "verified": []
+ "verified": [
+  {
+   "id": "banc",
+   "name": "Banc court",
+   "fiche": {
+    "type": "Assise / banc",
+    "tx": "",
+    "dif": 1,
+    "u": [
+     "louveteaux",
+     "louvettes",
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Rondin fendu sur 4 pieds"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/banc.slw.html",
+   "thumb": "library/verifies/banc.png"
+  },
+  {
+   "id": "bancdiag",
+   "name": "Banc à dossier (diagonales)",
+   "fiche": {
+    "type": "Assise / banc",
+    "tx": "",
+    "dif": 2,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Diagonales pied + dossier, assise rondin à tenons plats"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/bancdiag.slw.html",
+   "thumb": "library/verifies/bancdiag.png"
+  },
+  {
+   "id": "bancdos",
+   "name": "Banc à dossier",
+   "fiche": {
+    "type": "Assise / banc",
+    "tx": "",
+    "dif": 2,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Montants arrière inclinés, assise en 2 demi-rondins, dossier fendu"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/bancdos.slw.html",
+   "thumb": "library/verifies/bancdos.png"
+  },
+  {
+   "id": "cuisine",
+   "name": "Table de prépa avec étagère",
+   "fiche": {
+    "type": "Table de prépa",
+    "tx": "",
+    "dif": 4,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Plan 90 cm + colonne, étagères tous les 45 cm"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/cuisine.slw.html",
+   "thumb": "library/verifies/cuisine.png"
+  },
+  {
+   "id": "etabli",
+   "name": "Établi de camp",
+   "fiche": {
+    "type": "Établi",
+    "tx": "",
+    "dif": 3,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Corps à 2 perches, pédale, palonnier"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/etabli.slw.html",
+   "thumb": "library/verifies/etabli.png"
+  },
+  {
+   "id": "etagere",
+   "name": "Étagère",
+   "fiche": {
+    "type": "Étagère / rangement",
+    "tx": "",
+    "dif": 3,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Claies, quart de bois, filet"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/etagere.slw.html",
+   "thumb": "library/verifies/etagere.png"
+  },
+  {
+   "id": "fauteuil",
+   "name": "Fauteuil carré",
+   "fiche": {
+    "type": "Assise / banc",
+    "tx": "",
+    "dif": 4,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Fauteuil carré à accoudoirs"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/fauteuil.slw.html",
+   "thumb": "library/verifies/fauteuil.png"
+  },
+  {
+   "id": "prepa",
+   "name": "Table de prépa",
+   "fiche": {
+    "type": "Table de prépa",
+    "tx": "",
+    "dif": 3,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Rondins fendus dessus, claies dessous"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/prepa.slw.html",
+   "thumb": "library/verifies/prepa.png"
+  },
+  {
+   "id": "table",
+   "name": "Table à pieds en X",
+   "fiche": {
+    "type": "Table",
+    "tx": "",
+    "dif": 3,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "X, claies tressées / droites / filet"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/table.slw.html",
+   "thumb": "library/verifies/table.png"
+  },
+  {
+   "id": "vaisselier",
+   "name": "Vaisselier",
+   "fiche": {
+    "type": "Vaisselier",
+    "tx": "",
+    "dif": 3,
+    "u": [
+     "scouts",
+     "guides"
+    ],
+    "par": [
+     "jeunes",
+     "chefs"
+    ],
+    "h": 0,
+    "desc": "Largeur de bassine, filet de 3 cm"
+   },
+   "t": 1796083200000,
+   "html": "library/verifies/vaisselier.slw.html",
+   "thumb": "library/verifies/vaisselier.png"
+  }
+ ]
 }

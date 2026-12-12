@@ -1,0 +1,16 @@
+{
+ "nom": "Établi de camp",
+ "type": "Établi",
+ "dif": 3,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "jeunes",
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Corps à 2 perches, pédale, palonnier",
+ "date": "2026-12-01"
+}

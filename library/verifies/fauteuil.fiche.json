@@ -1,0 +1,15 @@
+{
+ "nom": "Fauteuil carré",
+ "type": "Assise / banc",
+ "dif": 4,
+ "u": [
+  "scouts",
+  "guides"
+ ],
+ "par": [
+  "chefs"
+ ],
+ "h": 0,
+ "desc": "Fauteuil carré à accoudoirs",
+ "date": "2026-12-01"
+}
