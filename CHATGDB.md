@@ -2,7 +2,7 @@
 # Fiche de connaissances ChatGDB (format : ScoutHub/docs/projet-chatgdb.md, §5).
 # ChatGDB lit ce fichier pour répondre aux questions sur les applications de ce dépôt.
 depot: fsggb/CathIA
-maj: 2026-11-10
+maj: 2026-12-12
 ---
 
 # CathIA : conception 3D pour le froissartage
@@ -13,3 +13,5 @@ Site : https://fsggb.github.io/CathIA/ . Application web de conception 3D pour l
 - Une version Google Apps Script existe en parallèle ; la version GitHub Pages est recommandée (chargement plus rapide).
 
 *À compléter : étapes pas à pas, questions fréquentes, particularités pour les scouts.*
+
+ChatGDB pilote CathIA par `window.cathia` (commandes `piece.*`, `assemblage.*`, `modele.*`, `plan.*`, `controle.*`…, liste complète avec `api_commandes`) ; CathIA n'a plus d'assistant intégré.

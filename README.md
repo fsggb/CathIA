@@ -13,15 +13,27 @@ Les deux versions utilisent le même fichier `index.html` et le même serveur Ap
 
 ## Organisation
 
-- `src/` : sources (`shell.html`, `app.js`, `extra.js`, `cloud.js`, `thumbs.js`)
-- `build.js` : assemble `index.html` (`node build.js`)
-- `Code.gs`, `appsscript.json` : serveur Apps Script (déployé avec `clasp`)
-- `index.html` : fichier généré, servi par GitHub Pages
+- `src/shell.html`, `src/style.css` : page et feuille de style unique (charte FSGGB : marine, or, comme ScoutMap)
+- `src/ui.js` : tout le décor (en-tête et menus, rail des espaces de travail, barre d'outils, accueil, notifications, écran de panne)
+- `src/app.js`, `src/extra.js`, `src/cloud.js` : moteur 3D, plans, assemblages, comptes et bibliothèques
+- `src/core.js` : **cœur de commandes** (`CORE`) et canal `window.cathia` utilisé par ChatGDB
+- `build.js` : assemble `index.html` (`node build.js`) ; `scripts/tester.mjs` : test de bout en bout dans un vrai navigateur
+
+## Le cœur de commandes (`src/core.js`)
+
+Chaque action métier est une commande à identifiant stable (`piece.ajouter_traverse`, `assemblage.creer`, `modele.creer`, `plan.disposition_auto`…), avec description et paramètres typés.
+`window.cathia` suit le même canal que les applications de la suite Craft et ScoutMap : `commands()`, `execute(id, params)`, `docInspect()`, `request(méthode, params)`
+(`engine.commands`, `engine.execute`, `engine.batch`, `document.inspect`, `ui.state`, `render.capture`). ChatGDB l'appelle avec `api_commandes`, `api_executer`, `api_lot`, `api_inspecter`.
+
+- Paramètres vérifiés et convertis avant toute action (nombres « 12,5 », bornes, choix, pièces trouvées par identifiant ou nom).
+- Une commande qui échoue **ne laisse rien derrière elle** ; une commande = une étape d'historique ; un lot peut être atomique.
+- Ajouter une commande : `def(id, libellé, groupe, description, paramètres, fonction, {lecture, espace})` dans `core.js`, puis relancer le test.
 
 ## Mise à jour
 
 ```
 node build.js          # régénère index.html
+node scripts/tester.mjs   # test de bout en bout (Playwright)
 git add -A && git commit && git push   # GitHub Pages se met à jour tout seul
 clasp push --force     # serveur Apps Script (si Code.gs a changé)
 ```

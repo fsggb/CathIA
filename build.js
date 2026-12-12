@@ -1,9 +1,13 @@
-﻿// build : src/shell.html + src/app.js -> index.html (JS sans commentaires, // protégés)
+// build : src/shell.html + src/style.css + scripts -> index.html (JS minifié sans commentaires, // protégés)
+// Ordre des scripts : l'interface d'abord (elle ne dépend de rien au chargement), puis le moteur, les compléments, le cloud, et le cœur en dernier.
 const fs=require('fs'),cp=require('child_process'),path=require('path');
-const d=__dirname,shell=fs.readFileSync(path.join(d,'src','shell.html'),'utf8');
-const r=cp.spawnSync('npx',['-y','esbuild','--minify-whitespace','--charset=utf8','--log-level=warning'],{input:Buffer.concat(['thumbs.js','app.js','extra.js','cloud.js'].map(f=>fs.readFileSync(path.join(d,'src',f)))),shell:true,maxBuffer:1<<28});
+const d=__dirname,rd=f=>fs.readFileSync(path.join(d,'src',f),'utf8');
+const css=rd('style.css').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s*\n\s*/g,'\n').trim();
+const shell=rd('shell.html').replace('/*@STYLE@*/',()=>css);
+const FILES=['thumbs.js','ui.js','app.js','extra.js','cloud.js','core.js'];
+const r=cp.spawnSync('npx',['-y','esbuild','--minify-whitespace','--charset=utf8','--log-level=warning'],{input:Buffer.concat(FILES.map(f=>Buffer.from(rd(f)+'\n'))),shell:true,maxBuffer:1<<28});
 if(r.status!==0){console.error(String(r.stderr));process.exit(1)}
-let js=String(r.stdout).replace(/:\/\//g,':\\/\\/');
+let js=String(r.stdout).replace(/:\/\//g,':\\/\\/').replace(/<\/script/gi,'<\\/script');
 if(/\/\*/.test(js))console.warn('ATTENTION : séquence /* restante dans le JS');
 fs.writeFileSync(path.join(d,'index.html'),shell+js+'\n</script>\n<script src="/ScoutHub/scouthub-client.js" data-app="CathIA"></script>\n</body></html>\n');
 fs.writeFileSync(path.join(d,'.chk.js'),js);
