@@ -22,7 +22,7 @@ function nomAsmBuild(){const rows=asmRows(),f=nom.sz/3,rh=nom.sz*1.5*(nom.ary||1
  x=0;const vl=C.slice(0,-1).map(([k],i)=>{x+=W[i];return`<line x1="${fx(x)}" y1="${fx(rh)}" x2="${fx(x)}" y2="${fx(y)}" stroke="#666" stroke-width=".15"/>`}).join('');
  return{w,h:y,svg:`<rect x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="#fff"/>`+hdr+vl+s+`<rect class="fr" x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="none" stroke="#111" stroke-width=".5"/>`}}
 function nomAsmSvg(clean){const b2=nomAsmBuild(),A=nom.anchor,showN=nom.show&&objs.length;let ax,ay;
- if(showN){ax=nom.x;ay=(A=='bl'||A=='br')?nom.y-b2.h-4:nom.y+(nom.bh||0)+4}else if(A=='bl'){ax=14;ay=283-b2.h}else if(A=='br'){ax=408-b2.w;ay=244-b2.h}else if(A=='tl'){ax=14;ay=14}else if(A=='tr'){ax=408-b2.w;ay=14}else{ax=nom.x;ay=nom.y}
+ if(showN){ax=nom.x;ay=(A=='bl'||A=='br')?nom.y-b2.h-4:nom.y+(nom.bh||0)+4}else if(A=='bl'){ax=14;ay=283-b2.h}else if(A=='br'){ax=408-b2.w;ay=225-b2.h}else if(A=='tl'){ax=14;ay=14}else if(A=='tr'){ax=408-b2.w;ay=14}else{ax=nom.x;ay=nom.y}
  if(nom.afree){ax=nom.ax;ay=nom.ay}
  nom.aw=b2.w;nom.ah=b2.h;nom.acx=ax;nom.acy=ay;const on=!clean&&selN&&selNA;return`<g class="nma${on?' on':''}" data-nma="1" transform="${tabTr(ax,ay,b2.w,b2.h,nom.arot)}">${b2.svg}${on?boxHandles(b2.w,b2.h,'nh','a',nom.arot):''}</g>`}
 
