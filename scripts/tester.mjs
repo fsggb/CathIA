@@ -274,11 +274,38 @@ try {
     const va = await p.evaluate(() => { nom.asm = true; selN = false; draw(); const g = SG.querySelector('g.nma'); if (!g) return null; const r = g.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, nom.x, nom.y, nom.acx, nom.acy] });
     if (va) { await p.mouse.move(va[0], va[1]); await p.mouse.down(); await p.mouse.move(va[0] + 50, va[1] + 50, { steps: 5 }); await p.mouse.up(); }
     verifier('tableau des assemblages : se déplace sans entraîner la nomenclature', !!va && await p.evaluate(a => nom.x === a[2] && nom.y === a[3] && (nom.acx !== a[4] || nom.acy !== a[5]), va), va);
+    await p.evaluate(() => { fitSheet(); }); await p.waitForTimeout(200);
+    const ca = await p.evaluate(() => { nom.asm = true; nom.afree = true; nom.ax = 200; nom.ay = 60; nom.arot = 0; nom.awx = 0; nom.ary = 1; selN = false; selNA = false; draw(); const g = SG.querySelector('g.nma'); const r = g.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, nom.aw, nom.ah, nom.acx] });
+    await p.mouse.move(ca[0], ca[1]); await p.mouse.click(ca[0], ca[1]);
+    const eh = await p.evaluate(() => { const e = SG.querySelector('.nma .nh[data-h="e"]'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] });
+    if (eh) { await p.mouse.move(eh[0], eh[1]); await p.mouse.down(); await p.mouse.move(eh[0] + 40, eh[1], { steps: 5 }); await p.mouse.up(); }
+    verifier('tableau : la poignée latérale élargit les colonnes (sans changer la taille du texte)', await p.evaluate(a => (nom.awx || 0) > 1 && nom.aw > a[2] + 3, ca), ca);
     await p.keyboard.press('Delete');
     verifier('Suppr retire le tableau des assemblages seul', await p.evaluate(() => nom.asm === false && nom.show === true));
     await p.evaluate(() => { selN = true; selNA = false; draw() });
     await p.keyboard.press('Delete');
     verifier('mise en plan : la touche Suppr retire la nomenclature', await p.evaluate(() => !nom.show));
+    {
+      await p.evaluate(() => { fitSheet(); nom.show = true; nom.asm = false; nom.anchor = 'bl'; selV = null; selN = false; selNA = false; msel = []; draw(); });
+      const ids = await p.evaluate(() => views.slice(0, 2).map(w => w.id));
+      const c0 = await p.evaluate(() => { const r = ['.vw[data-id="' + views[0].id + '"]', '.vw[data-id="' + views[1].id + '"]'].map(q => { const b = SG.querySelector(q).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] }); return r });
+      await p.mouse.click(c0[0][0], c0[0][1]);
+      await p.keyboard.down('Shift'); await p.mouse.click(c0[1][0], c0[1][1]); await p.keyboard.up('Shift');
+      verifier('relier : Maj + clic sélectionne plusieurs éléments', await p.evaluate(() => msel.length === 2));
+      await p.evaluate(() => grpSel());
+      const before = await p.evaluate(() => [views[0].x, views[1].x, views[0].g === views[1].g && !!views[0].g]);
+      await p.evaluate(() => { msel = []; draw(); });
+      const c1 = await p.evaluate(() => { const b = SG.querySelector('.vw[data-id="' + views[0].id + '"] path.e').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] });
+      await p.mouse.move(c1[0], c1[1]); await p.mouse.down(); await p.mouse.move(c1[0] + 30, c1[1] + 20, { steps: 5 }); await p.mouse.up();
+      const after = await p.evaluate(() => [views[0].x, views[1].x]);
+      verifier('relier : un groupe se déplace d’un bloc', before[2] && after[0] - before[0] > 3 && Math.abs((after[0] - before[0]) - (after[1] - before[1])) < .5, { before, after });
+      await p.evaluate(() => { msel = matesOf({ k: 'v', o: views[0] }); alignSel('l'); ungrpSel(); });
+      verifier('relier : dissocier retire le groupe', await p.evaluate(() => !views[0].g && !views[1].g));
+      const cm = await p.evaluate(() => { const g = SG.querySelector('.cbg'); const r = g.getBoundingClientRect(); return [r.x + 3, r.y + 3, meta.cx || 0, meta.cy || 0] });
+      await p.mouse.move(cm[0], cm[1]); await p.mouse.down(); await p.mouse.move(cm[0] - 60, cm[1] - 40, { steps: 5 }); await p.mouse.up();
+      verifier('le cartouche se déplace en le tirant (et se remet en place par le menu)', await p.evaluate(c => (meta.cx || 0) < c[2] - 5, cm), cm);
+      await p.evaluate(() => { meta.cx = meta.cy = 0; draw(); });
+    }
     const at = await p.evaluate(() => { const b = document.querySelector('#tabs .atl'); return !!b && /Mise en plan/.test(b.textContent) });
     verifier('l’atelier actuel se change depuis la barre d’onglets', at);
   }
@@ -326,6 +353,9 @@ try {
     await p.evaluate(() => closeMd());
     const mx = await p.evaluate(() => { const g = (asm, fm) => { const q = exQ('prepa', { ...Object.fromEntries(EXQ.prepa.map(([id, , v]) => [id, v])), asm, fm }); return buildTemp('prepa', q).length }; return { mixte: g('mixte', 'losange'), mibois: g('mibois', 'losange'), tri: g('mixte', 'tri'), carre: g('mixte', 'carre') } });
     verifier('« mi-bois seuls » diffère de « mi-bois + tenons » ; les 3 formes de mailles se construisent', mx.mibois !== mx.mixte && mx.tri > 0 && mx.carre > 0, mx);
+    const ex = await p.evaluate(() => { const g = (k, o) => { const q = exQ(k, { ...Object.fromEntries(EXQ[k].map(([id, , v]) => [id, v])), ...o }); return buildTemp(k, q).length }; return { e0: g('etagere', {}), e1: g('etagere', { ov: 'e1:tresse;top:droit' }), c0: g('cuisine', {}), c1: g('cuisine', { asm: 'mibois' }), h: LVH('etagere', Object.fromEntries(EXQ.etagere.map(([id, , v]) => [id, v])), () => {}).length } });
+    verifier('étagère simple : réglage plateau par plateau (pastilles + choix par étagère)', ex.e1 > 0 && ex.e1 !== ex.e0 && ex.h >= 3, ex);
+    verifier('« mi-bois seuls » s’applique aussi à la table de cuisine', ex.c0 > 0 && ex.c1 > 0 && ex.c1 !== ex.c0, ex);
     const fv = await p.evaluate(() => { const h = viewerHTML(); return { cube: /id="cube"/.test(h), logos: /alt="FSGGB"/.test(h) && /alt="SoLeadWorks"/.test(h), boutons: /vw\('front'\)/.test(h.split('<script')[0]) } });
     verifier('fichier exporté : cube de vues et logos, plus de boutons de vues', fv.cube && fv.logos && !fv.boutons, fv);
   }

@@ -13,12 +13,12 @@ function asmRows(){const only=nom.only?new Set(nom.only):null,inL=o=>!only||only
   add_(lab,[...new Set(g.ps.map(p=>norm(p.name)))].slice(0,2).join(' × '))});
  objs.forEach(o=>{if(!inL(o))return;if(o.type=='lash')add_('Brêlage ('+(o.p.turns||'')+' tours)','');else if(o.type=='ph')add_(o.p.kind=='filet'?'Filet de ficelle':'Cordes (PH)','');else if(/^Cheville/.test(o.name)&&o.type=='trav'&&o.p)add_('Cheville Ø '+Math.round(o.p.d)+' mm × '+Math.round(o.p.L)+' mm','')});
  return Object.values(R).sort((a,b)=>b.qty-a.qty).map((r,i)=>({n:i+1,qty:r.qty,label:r.label,pcs:(t=>t.length>46?t.slice(0,45)+'…':t)([...r.pcs].join(' ; '))}))}
-function nomAsmBuild(){const rows=asmRows(),f=nom.sz/3,rh=nom.sz*1.5,C=[['n','N°'],['qty','Qté'],['label','Assemblage'],['pcs','Pièces assemblées']],
- W=C.map(([k,l])=>Math.max(l.length,...rows.map(r=>String(r[k]).length))*1.75*f+3),w=Math.max(W.reduce((a,b)=>a+b,0),24*2.1*f);let y=rh,x=0,s='';
- const hdr=`<rect x="0" y="0" width="${fx(w)}" height="${fx(rh)}" fill="#e9edf3" stroke="#111" stroke-width=".35"/><text class="h" x="1.5" y="${fx(rh*.72)}" style="font-size:${fx(nom.sz*1.05)}px">NOMENCLATURE DES ASSEMBLAGES</text>`;
- s+=C.map(([k,l],i)=>{const t=`<text class="h" x="${fx(x+1.2)}" y="${fx(y+rh*.72)}">${esc(l)}</text>`;x+=W[i];return t}).join('')+`<line x1="0" y1="${fx(y+rh)}" x2="${fx(w)}" y2="${fx(y+rh)}" stroke="#111" stroke-width=".3"/>`;y+=rh;
- for(const r of rows){x=0;s+=C.map(([k],i)=>{const t=`<text x="${fx(x+1.2)}" y="${fx(y+rh*.72)}">${esc(r[k])}</text>`;x+=W[i];return t}).join('')+`<line x1="0" y1="${fx(y+rh)}" x2="${fx(w)}" y2="${fx(y+rh)}" stroke="#bbb" stroke-width=".15"/>`;y+=rh}
- if(!rows.length){s+=`<text x="1.5" y="${fx(y+rh*.72)}">Aucun assemblage</text>`;y+=rh}
+function nomAsmBuild(){const rows=asmRows(),f=nom.sz/3,rh=nom.sz*1.5*(nom.ary||1),bl=rh/2+nom.sz*.35,C=[['n','N°'],['qty','Qté'],['label','Assemblage'],['pcs','Pièces assemblées']],
+ W=C.map(([k,l])=>Math.max(4,Math.max(l.length,...rows.map(r=>String(r[k]).length))*1.75*f+3+(nom.awx||0))),w=Math.max(W.reduce((a,b)=>a+b,0),24*2.1*f);let y=rh,x=0,s='';
+ const hdr=`<rect x="0" y="0" width="${fx(w)}" height="${fx(rh)}" fill="#e9edf3" stroke="#111" stroke-width=".35"/><text class="h" x="1.5" y="${fx(bl)}" style="font-size:${fx(nom.sz*1.05)}px">NOMENCLATURE DES ASSEMBLAGES</text>`;
+ s+=C.map(([k,l],i)=>{const t=`<text class="h" x="${fx(x+1.2)}" y="${fx(y+bl)}">${esc(l)}</text>`;x+=W[i];return t}).join('')+`<line x1="0" y1="${fx(y+rh)}" x2="${fx(w)}" y2="${fx(y+rh)}" stroke="#111" stroke-width=".3"/>`;y+=rh;
+ for(const r of rows){x=0;s+=C.map(([k],i)=>{const t=`<text x="${fx(x+1.2)}" y="${fx(y+bl)}">${esc(r[k])}</text>`;x+=W[i];return t}).join('')+`<line x1="0" y1="${fx(y+rh)}" x2="${fx(w)}" y2="${fx(y+rh)}" stroke="#bbb" stroke-width=".15"/>`;y+=rh}
+ if(!rows.length){s+=`<text x="1.5" y="${fx(y+bl)}">Aucun assemblage</text>`;y+=rh}
  x=0;const vl=C.slice(0,-1).map(([k],i)=>{x+=W[i];return`<line x1="${fx(x)}" y1="${fx(rh)}" x2="${fx(x)}" y2="${fx(y)}" stroke="#666" stroke-width=".15"/>`}).join('');
  return{w,h:y,svg:`<rect x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="#fff"/>`+hdr+vl+s+`<rect class="fr" x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="none" stroke="#111" stroke-width=".5"/>`}}
 function nomAsmSvg(clean){const b2=nomAsmBuild(),A=nom.anchor,showN=nom.show&&objs.length;let ax,ay;
@@ -43,6 +43,8 @@ function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(
 function mkNet(par,name,P,yt,zr,xa,xb,railD,pitch){const segs=netDiamond(P,yt,zr,xa,xb,pitch||60,railD/2+3);if(!segs.length)return null;return mkObj('ph',{segs,d:2.5,kind:'filet'},null,name,'#cfc8b8',[0,0,0],[0,0,0],par)}
 
 /* ----- Table de prépa avec étagère : traverses continues, cadre haut en mi-bois partout, filets haut et bas, contreventement ----- */
+/* « mi-bois seuls » : à la place d'un tenon, la traverse et le pied sont entaillés à mi-épaisseur */
+const jn=(B,post)=>{if(EXMBO){try{mkMiboisP(B,post,{pc:50});return}catch(er){console.error('mi-bois',er)}}TJ(B,post)};
 EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht,dc=q.dc,dr=q.dr||70,ty=q.etage=='filet'?'filet':q.etage=='tresse'?'tresse':q.etage=='fendu'?'fendu':'droit',mb=q.asm!='tenons',nbE=Math.max(1,Math.min(6,Math.round(q.nb||3))),both=q.cote=='deux',nbb=Math.max(1,Math.min(3,Math.round(q.nbb||1)));
  if(Lp<800||Wp<400||H<400)throw new Error('Table trop petite.');if(dc<8||dc>20)throw new Error('Diamètre des claies : de 8 à 20 mm.');
  if(ht<H+500)throw new Error('La colonne doit dépasser le plan de travail d’au moins 50 cm.');
@@ -57,12 +59,12 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  const top=through('Traverse du plateau (continue)',both?zt:zt,50,both?2:e),lows=zbs.map(z=>through('Traverse basse (continue)',z,40,2));
  const C0=both?bar('Traverse haute (largeur)',P(x0,-yt+25,zt),P(x0,yt-25,zt),50,a.id):bar('Traverse haute (largeur)',P(x0,-yt-rp-e,mb?zt:zt-80),P(x0,yt+rp+e,mb?zt:zt-80),50,a.id),C1=bar('Traverse haute (largeur)',P(x1,-yt+25,zt),P(x1,yt-25,zt),50,a.id);
  [-1,1].forEach((s,i)=>{const L=top[i];
-  if(both){try{mkMibois(L,post(x0,s),{pc:50})}catch(er){console.error('mibois poteau gauche',er)}TJ(L,post(xl,s));TJ(C0,post(x0,s),{mort:'thru'})}
+  if(both){try{mkMibois(L,post(x0,s),{pc:50})}catch(er){console.error('mibois poteau gauche',er)}jn(L,post(xl,s));TJ(C0,post(x0,s),{mort:'thru'})}
   else if(mb){try{mkMibois(L,C0,{pc:50})}catch(er){console.error('mibois cadre',er)}try{TJ(post(x0,s),C0,{mort:'thru',d:td(post(x0,s))});drill(L,P(x0,s*yt,zt),[0,0,1],td(post(x0,s))+1,'Mortaise du tenon du pied')}catch(er){console.error('tenon cadre',er)}}
-  else{TJ(L,post(x0,s));}
+  else{jn(L,post(x0,s));}
   try{mkMibois(L,post(x1,s),{pc:50})}catch(er){console.error('mibois poteau central',er)}
-  TJ(L,post(x2,s));TJ(C1,post(x1,s),{mort:'thru',d:24});try{drill(L,P(x1,s*yt,zt),[0,1,0],25,'Mortaise du tenon de la traverse de largeur')}catch(er){console.error(er)}
-  lows.forEach(lw=>{const B=lw[i];TJ(B,post(both?xl:x0,s));if(both){try{mkMiboisP(B,post(x0,s),{pc:50})}catch(er){console.error('mibois bas',er)}}try{mkMiboisP(B,post(x1,s),{pc:50})}catch(er){console.error('mibois bas',er)}TJ(B,post(x2,s))})});
+  jn(L,post(x2,s));TJ(C1,post(x1,s),{mort:'thru',d:24});try{drill(L,P(x1,s*yt,zt),[0,1,0],25,'Mortaise du tenon de la traverse de largeur')}catch(er){console.error(er)}
+  lows.forEach(lw=>{const B=lw[i];jn(B,post(both?xl:x0,s));if(both){try{mkMiboisP(B,post(x0,s),{pc:50})}catch(er){console.error('mibois bas',er)}}try{mkMiboisP(B,post(x1,s),{pc:50})}catch(er){console.error('mibois bas',er)}jn(B,post(x2,s))})});
  if(!mb&&!both){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
  /* plateau du plan de travail : rondins fendus sur les traverses continues */
  deckBuild(P,a,q,{x0,x1,yt,zt,dt:50,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails:top});
