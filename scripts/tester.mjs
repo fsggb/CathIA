@@ -285,6 +285,18 @@ try {
     verifier(`fenêtre « ${k} » : étapes, choix visuels, liste de débit, sans défilement`, m.defil <= 8 && m.ok && m.titres.length >= 3 && m.tuiles > 3 && m.liste, m);
     await p.evaluate(() => closeMd());
   }
+  {
+    await p.evaluate(() => exWin('cuisine')); await p.waitForTimeout(1600);
+    const n0 = await p.locator('#ovh .mvh').count(); await p.locator('#ovh .mvh').first().click(); await p.waitForTimeout(400);
+    let ok = false; try { await p.locator('#cm >> text=Planches fendues').first().click({ timeout: 3000 }); ok = true } catch (e) { }
+    await p.waitForTimeout(1200); const lv = { n0, ok };
+    verifier('plateau par plateau : pastilles dans l’aperçu et menu de choix du type', lv.n0 >= 3 && lv.ok, lv);
+    await p.evaluate(() => closeMd());
+    const mx = await p.evaluate(() => { const g = (asm, fm) => { const q = exQ('prepa', { ...Object.fromEntries(EXQ.prepa.map(([id, , v]) => [id, v])), asm, fm }); return buildTemp('prepa', q).length }; return { mixte: g('mixte', 'losange'), mibois: g('mibois', 'losange'), tri: g('mixte', 'tri'), carre: g('mixte', 'carre') } });
+    verifier('« mi-bois seuls » diffère de « mi-bois + tenons » ; les 3 formes de mailles se construisent', mx.mibois !== mx.mixte && mx.tri > 0 && mx.carre > 0, mx);
+    const fv = await p.evaluate(() => { const h = viewerHTML(); return { cube: /id="cube"/.test(h), logos: /alt="FSGGB"/.test(h) && /alt="SoLeadWorks"/.test(h), boutons: /vw\('front'\)/.test(h.split('<script')[0]) } });
+    verifier('fichier exporté : cube de vues et logos, plus de boutons de vues', fv.cube && fv.logos && !fv.boutons, fv);
+  }
   verifier('aucune erreur JavaScript (modèles)', p.erreurs.length === 0, p.erreurs);
   await p.close();
   verifier('vignettes des modèles stockées dans le dépôt (library/vignettes)', Object.keys(JSON.parse(fs.readFileSync(path.join(racine, 'library/index.json'), 'utf8')) && { etabli: 1, banc: 1, fauteuil: 1, bancdos: 1, bancdiag: 1, table: 1, prepa: 1, cuisine: 1, etagere: 1, vaisselier: 1 }).every(k => fs.existsSync(path.join(racine, 'library/vignettes', k + '.png'))));
