@@ -91,7 +91,8 @@ function vbarBuild(){uiIcons();const e=document.getElementById('rail');if(!e||ty
   +b(com,'team','Communauté',"tabClick('Modèles partagés')",'Réalisations publiées par d’autres groupes')
   +'<span class="sp"></span>'+b(false,'help','Aide','help()','Comment ça marche ?');
  const pg=document.getElementById('pgbar');
- if(pg)pg.innerHTML=planOn?pages.map((p,i)=>`<button class="${viewTab=='Mise en plan'&&i==curPage?'p':''}" onclick="gotoPage(${i})" ondblclick="renamePage(${i})" title="Double-clic : renommer">${esc(p.name)}<span class="px" title="Fermer cette page" onclick="event.stopPropagation();closePlanPage(${i})">✕</span></button>`).join('')+'<button onclick="gotoPage(-1)" title="Nouvelle page">＋ Page</button>':''}
+ if(pg){const mon=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',pgs=planOn?pages.map((p,i)=>`<button role="tab" class="${viewTab=='Mise en plan'&&i==curPage?'on':''}" aria-selected="${viewTab=='Mise en plan'&&i==curPage}" onclick="gotoPage(${i})" ondblclick="renamePage(${i})" title="Mise en plan « ${esc(p.name)} » (double-clic : renommer)">${ic('plan',15)}${esc(p.name)}<span class="px" title="Fermer cette page" onclick="event.stopPropagation();closePlanPage(${i})">✕</span></button>`).join('')+'<button onclick="gotoPage(-1)" title="Nouvelle page de mise en plan">＋ Page</button>':'<button onclick="gotoPage(0)" title="Créer une mise en plan à partir du modèle 3D">＋ Mise en plan</button>';
+  pg.innerHTML=`<button role="tab" class="${mon?'on':''}" aria-selected="${mon}" onclick="tabClick(MODEL_TABS.includes(viewTab)||viewTab=='Esquisse'?viewTab:'Créer')" title="Modèle 3D">${ic('cube',15)}Modèle 3D</button>`+pgs}}
 
 /* ---------- en-tête : menus ---------- */
 const ck=(on,l)=>(on?'✓  ':'      ')+l;

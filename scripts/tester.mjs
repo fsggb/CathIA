@@ -98,7 +98,7 @@ try {
   r = await cmd(p, 'edition.annuler'); verifier('annuler', r.ok && await nb(p) === avant, r);
   r = await cmd(p, 'edition.retablir'); verifier('rétablir', r.ok && await nb(p) === avant - 1, r);
   r = await cmd(p, 'plan.disposition_auto'); verifier('plan : projections automatiques', r.ok && await p.evaluate(() => document.body.classList.contains('dm')), r);
-  verifier('la page de plan a un onglet', await p.evaluate(() => document.querySelectorAll('#pgbar button').length >= 1));
+  verifier('la page de plan a un onglet', await p.evaluate(() => document.querySelectorAll('#pgbar button').length >= 2));
   r = await cmd(p, 'espace.aller', { espace: 'accueil' }); verifier('changer d’espace', r.ok && await p.evaluate(() => document.body.classList.contains('hm')), r);
   const etat = await p.evaluate(() => window.cathia.request('document.inspect', { limite: 2 }));
   verifier('inspection du document', etat.nombre_de_pieces > 0 && etat.pieces.length === 2 && etat.pieces_tronquees === true && etat.espace === 'accueil', etat.espace);
@@ -182,6 +182,9 @@ try {
   verifier('les modèles de référence viennent de fichiers du dépôt, avec « Personnaliser… »', ref.perso >= 8, ref);
   const ouv = await p.evaluate(async () => { const it = LIBDATA.verified.find(x => x.id == 'cuisine'); await openShared('verified', 'cuisine', 'Table'); await new Promise(r => setTimeout(r, 2500)); return { fichier: it && it.html, pieces: objs.length } });
   verifier('un modèle de référence s’ouvre en entier depuis son fichier .slw.html', /\.slw\.html$/.test(ouv.fichier) && ouv.pieces > 100, ouv);
+  const pl0 = await p.evaluate(async () => { gotoPage(0); await new Promise(r => setTimeout(r, 600)); return views.map(w => [w.x, w.y]) });
+  verifier('plan d’un modèle de référence : toutes les vues ont une position valide (déplaçables)', pl0.length >= 3 && pl0.every(q => isFinite(q[0]) && isFinite(q[1])), pl0);
+  verifier('onglets du bas : Modèle 3D + pages de plan, l’atelier bascule seul', await p.evaluate(() => { const b = [...document.querySelectorAll('#pgbar button')]; const m = b[0]; const on0 = document.body.classList.contains('dm'); m.click(); const on1 = !document.body.classList.contains('dm') && document.querySelector('#pgbar button.on').textContent.includes('Modèle'); document.querySelectorAll('#pgbar button')[1].click(); return on0 && on1 && document.body.classList.contains('dm'); }));
   const per = await p.evaluate(async () => { const m = modeleDe(); persoModele(); await new Promise(r => setTimeout(r, 1500)); const t = document.querySelector('.ofs h3') && document.querySelector('.ofs h3').textContent; const v = document.querySelector('#f_nb') ? 1 : 0; return { k: m && m.modele.k, titre: t, nb: m && m.modele.V.nb } });
   verifier('un modèle de référence ouvert garde sa recette : « Personnaliser le modèle » rouvre les réglages', per.k === 'cuisine' && /Personnaliser/.test(per.titre || '') && per.nb >= 1, per);
   await p.close();
@@ -237,8 +240,8 @@ try {
   await cmd(p, 'modele.creer', { modele: 'etabli' });
   await p.evaluate(() => { tabClick('Mise en plan'); });
   await p.waitForTimeout(600);
-  const ct = await p.evaluate(() => { const t = SG.textContent; return { champs: ['TITRE', 'N° DE PLAN', 'DESSINÉ PAR', 'DATE', 'ÉCHELLE', 'FEUILLE', 'FORMAT', 'PROJECTION'].every(x => t.includes(x)), absents: !/SOCIÉTÉ|MATIÈRE|INDICE/.test(t), eur: /EUROPÉENNE/.test(t) }; });
-  verifier('cartouche : champs utiles, sans société, matière ni indice', ct.champs && ct.absents, ct);
+  const ct = await p.evaluate(() => { const t = SG.textContent; return { champs: ['N° DE PLAN', 'DESSINÉ PAR', 'VÉRIFIÉ PAR', 'DATE', 'ÉCHELLE', 'FEUILLE', 'FORMAT', 'PROJECTION', 'MASSE'].every(x => t.includes(x)), absents: !/SOCIÉTÉ|MATIÈRE|INDICE/.test(t), eur: /EUROPÉENNE/.test(t) }; });
+  verifier('cartouche : champs du gabarit (dessinateur, vérificateur, format, masse…)', ct.champs && ct.absents, ct);
   verifier('cartouche : symbole de projection européenne', ct.eur);
   const vr = await p.evaluate(() => { selV = views[0]; draw(); const h = SG.querySelector('.vh[data-h="se"]'); return !!h && SG.querySelectorAll('.vh').length === 9 && h.style.cursor === 'nwse-resize'; });
   verifier('une vue sélectionnée a 8 poignées + la poignée de rotation', vr);
@@ -286,9 +289,19 @@ try {
     await p.keyboard.press('Delete');
     verifier('mise en plan : la touche Suppr retire la nomenclature', await p.evaluate(() => !nom.show));
     {
+      await p.evaluate(() => { fitSheet(); msel = []; selE = []; selV = null; selN = false; nom.show = false; draw(); }); await p.waitForTimeout(200);
+      const ed = await p.evaluate(() => { const w = views.find(v => v.segs && v.segs.length > 3) || views[0]; vdata(w); const g = w.segs.slice().sort((a, b) => Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]))[0], m = SP(w, [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]), M = SG.getScreenCTM(); return [m[0] * M.a + M.e, m[1] * M.d + M.f, dims.length] });
+      await p.mouse.click(ed[0], ed[1]);
+      verifier('un clic simple ne sélectionne aucune arête', await p.evaluate(() => selE.length === 0));
+      await p.keyboard.down('Control'); await p.mouse.click(ed[0], ed[1]); await p.keyboard.up('Control');
+      verifier('Ctrl + clic sélectionne une arête et propose les types de cote', await p.evaluate(() => selE.length === 1 && !!document.querySelector('#eb button')));
+      await p.evaluate(() => edgeDim('h'));
+      verifier('la cote horizontale se crée depuis l’arête', await p.evaluate(n => dims.length === n + 1 && dims[dims.length - 1].t === 'h' && selE.length === 0, ed[2]));
+    }
+    {
       await p.evaluate(() => { fitSheet(); nom.show = true; nom.asm = false; nom.anchor = 'bl'; selV = null; selN = false; selNA = false; msel = []; draw(); });
       const ids = await p.evaluate(() => views.slice(0, 2).map(w => w.id));
-      const c0 = await p.evaluate(() => { const r = ['.vw[data-id="' + views[0].id + '"]', '.vw[data-id="' + views[1].id + '"]'].map(q => { const b = SG.querySelector(q).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] }); return r });
+      const c0 = await p.evaluate(() => { const r = ['.vw[data-id="' + views[0].id + '"]', '.vw[data-id="' + views[1].id + '"]'].map(q => { const b = SG.querySelector(q).querySelector('text.vt').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] }); return r });
       await p.mouse.click(c0[0][0], c0[0][1]);
       await p.keyboard.down('Shift'); await p.mouse.click(c0[1][0], c0[1][1]); await p.keyboard.up('Shift');
       verifier('relier : Maj + clic sélectionne plusieurs éléments', await p.evaluate(() => msel.length === 2));
@@ -303,7 +316,7 @@ try {
       verifier('relier : dissocier retire le groupe', await p.evaluate(() => !views[0].g && !views[1].g));
       const cm = await p.evaluate(() => { const g = SG.querySelector('.cbg'); const r = g.getBoundingClientRect(); return [r.x + 3, r.y + 3, meta.cx || 0, meta.cy || 0] });
       await p.mouse.move(cm[0], cm[1]); await p.mouse.down(); await p.mouse.move(cm[0] - 60, cm[1] - 40, { steps: 5 }); await p.mouse.up();
-      verifier('le cartouche se déplace en le tirant (et se remet en place par le menu)', await p.evaluate(c => (meta.cx || 0) < c[2] - 5, cm), cm);
+      verifier('le cartouche se déplace en le tirant (et se remet en place par le menu)', await p.evaluate(c => (meta.cx || 0) < c[2] - 5, cm), [cm, await p.evaluate(([x, y]) => [document.elementFromPoint(x, y).outerHTML.slice(0, 90), tool, typeof drag === 'object' && drag ? Object.keys(drag) : null, SG.getBoundingClientRect().height], cm)]);
       await p.evaluate(() => { meta.cx = meta.cy = 0; draw(); });
     }
     const at = await p.evaluate(() => { const b = document.querySelector('#tabs .atl'); return !!b && /Mise en plan/.test(b.textContent) });
