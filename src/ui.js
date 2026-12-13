@@ -77,13 +77,16 @@ addEventListener('unhandledrejection',e=>report(e.reason,'promesse'));
 
 /* ---------- espaces de travail (rail) ---------- */
 const SPACES={'Accueil':'Accueil','Mise en plan':'Plan','Nomenclature':'Nomenclature','Bibliothèque de modèles':'Modèles de référence','Modèles partagés':'Réalisations de la communauté','Esquisse':'Esquisse'};
+/* Atelier : on choisit l'espace de travail (modèle 3D, mise en plan, esquisse, nomenclature) comme dans SolidWorks ou FreeCAD, au lieu de deux boutons séparés */
+const ATELIERS=[['Créer','cube','Modèle 3D','Dessiner, assembler et façonner les pièces',()=>tabClick(MODEL_TABS.includes(viewTab)?viewTab:'Créer')],['Mise en plan','plan','Mise en plan','Plans cotés et feuilles à imprimer',()=>gotoPage(pages.some(p=>p.views.length)?Math.max(0,curPage):0)],['Esquisse','cube','Esquisse','Dessin 2D contraint (mode expert)',()=>tabClick('Esquisse'),1],['Nomenclature','nom','Nomenclature','Liste des pièces (mode expert)',()=>tabClick('Nomenclature'),1]];
+function atelierCur(){return viewTab=='Mise en plan'?'Mise en plan':viewTab=='Esquisse'?'Esquisse':viewTab=='Nomenclature'?'Nomenclature':MODEL_TABS.includes(viewTab)?'Créer':(window._atelier||'Créer')}
+function atelierBtn(on){const c=atelierCur();window._atelier=c;const A=ATELIERS.find(x=>x[0]==c)||ATELIERS[0],isOn=on||viewTab=='Mise en plan'||viewTab=='Nomenclature';return`<button class="${isOn?'on':''} atl" onclick="atelierMenu(this)" title="Atelier actuel : ${esc(A[2])}. Cliquez pour en changer" aria-haspopup="menu"${isOn?' aria-current="page"':''}>${ic(A[1],24)}<span>${esc(A[2])} ▾</span></button>`}
+function atelierMenu(el){menuAt(el,[{hd:'Changer d’atelier'}].concat(ATELIERS.filter(a=>!a[5]||expert).map(a=>({l:(atelierCur()==a[0]?'✓ ':'')+a[2]+' : '+a[3],ic:a[1],fn:a[4]}))))}
 function vbarBuild(){uiIcons();const e=document.getElementById('rail');if(!e||typeof pages=='undefined')return;ensurePages();if(pages.some(p=>p.views.length))planOn=true;
  const mdl=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',lib=viewTab=='Bibliothèque de modèles',com=viewTab=='Modèles partagés';
  const b=(on,i,l,fn,t)=>`<button class="${on?'on':''}" onclick="${fn}" title="${esc(t||l)}"${on?' aria-current="page"':''}>${ic(i,24)}<span>${l}</span></button>`;
  e.innerHTML=b(viewTab=='Accueil','home','Accueil',"tabClick('Accueil')",'Accueil : nouveau projet, reprendre, ouvrir')
-  +b(mdl,'cube','Modèle 3D',"tabClick(MODEL_TABS.includes(viewTab)?viewTab:'Créer')",'Modèle 3D : créer, assembler, façonner')
-  +b(viewTab=='Mise en plan','plan','Plan',"gotoPage(pages.some(p=>p.views.length)?Math.max(0,curPage):0)",'Mise en plan cotée')
-  +(expert?b(viewTab=='Nomenclature','nom','Nomenclature',"tabClick('Nomenclature')",'Nomenclature des pièces'):'')
+  +atelierBtn(mdl)
   +b(lib,'modeles','Modèles',"tabClick('Bibliothèque de modèles')",'Modèles de référence : établi, bancs, tables…')
   +b(com,'team','Communauté',"tabClick('Modèles partagés')",'Réalisations publiées par d’autres groupes')
   +'<span class="sp"></span>'+b(false,'help','Aide','help()','Comment ça marche ?');
@@ -165,4 +168,4 @@ function bsPanel(sec,saved,d,card){const t=esc(meta.titre||'Mon installation'),n
  if(sec=='compte')return h('Compte',tok?`Connecté${em?' : <b>'+em+'</b>':''}.`:'Vous n’êtes pas connecté.')+box(`<p>${tok?'Votre compte donne accès à vos projets Drive et à la publication.':'Utilisez votre compte intranet FSGGB ou Google. Sans compte, tout fonctionne : le projet reste dans ce navigateur et vous pouvez enregistrer des fichiers.'}</p>${tok?`<button onclick="authOut()">Se déconnecter</button>`:`<button class="p" onclick="authDlg(()=>homeShow())">Se connecter</button>`}`);
  return''}
 /* l'image d'accueil change toutes les 8 s (modèles de référence) */
-setInterval(()=>{const im=document.getElementById('heroImg');if(!im||document.hidden)return;const L=['library/hero/table.png','library/hero/cuisine.png','library/hero/prepa.png','library/hero/bancdos.png','library/hero/etagere.png','library/hero/fauteuil.png','library/hero/vaisselier.png','library/hero/banc.png'],n=(L.findIndex(u=>im.src.endsWith(u))+1)%L.length;im.style.opacity=0;setTimeout(()=>{im.src=L[n];im.alt='';im.style.opacity=1},300)},8000);
+setInterval(()=>{const im=document.getElementById('heroImg');if(!im||document.hidden)return;const L=['library/hero/table.png','library/hero/cuisine.png','library/hero/prepa.png','library/hero/bancdos.png','library/hero/etagere.png','library/hero/fauteuil.png','library/hero/vaisselier.png','library/hero/banc.png'],n=(L.findIndex(u=>im.src.endsWith(u))+1)%L.length;im.style.opacity=0;setTimeout(()=>{im.src=L[n];im.alt='';im.style.opacity=1},300)},24000);

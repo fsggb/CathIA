@@ -68,9 +68,9 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  /* étagères des colonnes : une étagère prolonge TOUJOURS le plan de travail (mêmes traverses continues), puis nb étagères régulièrement réparties au-dessus */
  const hs=ztop-H;
  if(hs/(nbE+1)<200)throw new Error('Trop d’étagères au-dessus du plan : il faut au moins 20 cm entre deux étagères. Réduisez leur nombre ou augmentez la hauteur de la colonne.');
- const croix=(x,z,nm)=>{if(!post(x,-1)||!post(x,1))return;const b=bar('Traverse de largeur ('+nm+')',P(x,-yt-rp-2,z),P(x,yt+rp+2,z),40,a.id);TJ(b,post(x,-1),{mort:'thru',d:22});TJ(b,post(x,1),{mort:'thru',d:22})};
+ const q0ty=ty,croix=(x,z,nm)=>{if(!post(x,-1)||!post(x,1))return;const b=bar('Traverse de largeur ('+nm+')',P(x,-yt-rp-2,z),P(x,yt+rp+2,z),40,a.id);TJ(b,post(x,-1),{mort:'thru',d:22});TJ(b,post(x,1),{mort:'thru',d:22})};
  const colonne=(xa,xb,right)=>{const c2={x0:xa,x1:xb,yt,rp,pl,tall:right?xa:xb};
-  [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,nm=(right?'':'gauche ')+(sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i),zz=sh?zt:z,
+  [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,ty=sh?q0ty:ovT(q,'e'+i,q0ty),nm=(right?'':'gauche ')+(sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i),zz=sh?zt:z,
    rl=sh?top:[-1,1].map(s=>{const zr=ty=='fendu'?z-35:z,b=right?bar('Traverse '+nm,P(xa+5,s*yt,zr),P(xb+rp+2,s*yt,zr),50,a.id):bar('Traverse '+nm,P(xa-rp-2,s*yt,zr),P(xb-5,s*yt,zr),50,a.id);TJ(b,post(right?xa:xb,s),{mort:'thru'});TJ(b,post(right?xb:xa,s));return b});
    if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
    else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
@@ -81,10 +81,10 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
   mkNet(newAsm('Filet du haut'+(right?'':' (gauche)'),a.id).id,'Filet de ficelle (haut)',P,yt,ztop,xa+rp+8,xb-rp-8,50)};
  colonne(x1,x2,true);if(both)colonne(xl,x0,false);
  /* plateaux sous le plan : sur les traverses basses continues, sous le plan ET dans la colonne */
- {const du=q.dessous||'filet';zbs.forEach((zb,k)=>{const nmk=nbb>1?' '+(k+1):'';
-  if(du=='filet'){mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);/* la ficelle rapproche les pieds : entretoises de largeur aux deux bouts seulement, sous le filet le plus bas */if(k==0)[xs,x2].forEach(x=>croix(x,zb-62,'filet du bas'))}
+ {const dd=q.dessous||'filet',DU=zbs.map((_,k)=>ovT(q,'b'+(k+1),dd)),ln=DU.findIndex(t=>t=='filet');zbs.forEach((zb,k)=>{const du=DU[k],nmk=nbb>1?' '+(k+1):'';
+  if(du=='filet'){mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);/* la ficelle rapproche les pieds : entretoises de largeur aux deux bouts seulement, sous le filet le plus bas */if(k==ln)[xs,x2].forEach(x=>croix(x,zb-62,'filet du bas'))}
   else if(du=='droit')deckBuild(P,a,q,{x0:xs,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous'+nmk+' (claies droites)',rails:lows[k]});
-  else if(du=='fendu')fenduDeck(P,a,q,{x0:xs,x1:x2,yt,rp,pl,dc,dt:40},zb,'plateau du dessous'+nmk+' (planches fendues)',lows[k])})}
+  else if(du=='fendu')fenduDeck(P,a,q,{x0:xs,x1:x2,yt,rp,pl,dc,dt:40},zb+35,'plateau du dessous'+nmk+' (planches fendues)',lows[k])})}
  /* colonne à gauche : on tourne tout l'ensemble de 180° autour de la verticale */
  if(q.cote=='gauche'){const L=piecesOf(a.id),[mn,mx]=bounds(L),cc=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,0],R=new THREE.Matrix4().makeTranslation(cc[0],cc[1],0).multiply(new THREE.Matrix4().makeRotationZ(Math.PI)).multiply(new THREE.Matrix4().makeTranslation(-cc[0],-cc[1],0));
   L.forEach(o=>{const M0=new THREE.Matrix4().compose(new THREE.Vector3(...o.pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rot[0]*D,o.rot[1]*D,o.rot[2]*D,'ZYX')),new THREE.Vector3(1,1,1));setMat(o,R.clone().multiply(M0))})}};
