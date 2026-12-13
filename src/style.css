@@ -424,3 +424,5 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 #tabs .t.atl.on{box-shadow:none}
 
 #tabs .t.atl{background:#fff;color:var(--navy);border:2px solid var(--navy)}#tabs .t.atl:hover{background:#eef0fb}
+
+.vw,.nm,.nma,.sh,.tx{cursor:move}.nm .nh,.nma .nh{cursor:pointer}
