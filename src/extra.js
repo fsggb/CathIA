@@ -23,7 +23,7 @@ function nomAsmBuild(){const rows=asmRows(),f=nom.sz/3,rh=nom.sz*1.5,C=[['n','N�
  return{w,h:y,svg:`<rect x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="#fff"/>`+hdr+vl+s+`<rect class="fr" x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="none" stroke="#111" stroke-width=".5"/>`}}
 function nomAsmSvg(){const b2=nomAsmBuild(),A=nom.anchor,showN=nom.show&&objs.length;let ax,ay;
  if(showN){ax=nom.x;ay=(A=='bl'||A=='br')?nom.y-b2.h-4:nom.y+(nom.bh||0)+4}else if(A=='bl'){ax=14;ay=283-b2.h}else if(A=='br'){ax=408-b2.w;ay=244-b2.h}else if(A=='tl'){ax=14;ay=14}else if(A=='tr'){ax=408-b2.w;ay=14}else{ax=nom.x;ay=nom.y}
- nom.aw=b2.w;nom.ah=b2.h;return`<g class="nm2" transform="translate(${fx(ax)} ${fx(ay)})">${b2.svg}</g>`}
+ nom.aw=b2.w;nom.ah=b2.h;return`<g class="nm nm2" transform="translate(${fx(ax)} ${fx(ay)})">${b2.svg}</g>`}
 
 /* ----- filet de ficelle : mailles en losange tendues d'un cadre à l'autre, très légèrement creusées, anneaux autour des barres ----- */
 function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(24,Math.max(8,gap*.035)),d=2*pitch,NS=8,ring=new Set(),

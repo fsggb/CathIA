@@ -418,3 +418,9 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 
 .bsn{background:#fff;border-right:1px solid var(--bd)}
 .bsn button{color:var(--navy)}.bsn button:hover{background:#eef0fb}.bsn button.on{background:#e6e9fa;color:var(--navy);font-weight:600;box-shadow:inset 3px 0 0 var(--gold)}
+
+#tabs .t.atl{display:inline-flex;align-items:center;gap:7px;margin-right:10px;background:var(--navy);color:#fff;border-radius:8px;padding:5px 12px;font-weight:600}
+#tabs .t.atl:hover{background:#0a1380}#tabs .t.atl .ai svg{display:block}#tabs .t.atl i{font-style:normal;font-size:11px;opacity:.8}
+#tabs .t.atl.on{box-shadow:none}
+
+#tabs .t.atl{background:#fff;color:var(--navy);border:2px solid var(--navy)}#tabs .t.atl:hover{background:#eef0fb}

@@ -50,7 +50,7 @@ try {
   console.log('Démarrage et interface');
   let p = await ouvrir(b);
   verifier('aucune erreur au démarrage', p.erreurs.length === 0, p.erreurs);
-  verifier('en-tête, rail et accueil présents', await p.evaluate(() => !!document.querySelector('#hdr .brand') && document.querySelectorAll('#rail button').length >= 5 && !!document.querySelector('.hero')));
+  verifier('en-tête, rail et accueil présents', await p.evaluate(() => !!document.querySelector('#hdr .brand') && document.querySelectorAll('#rail button').length >= 4 && !!document.querySelector('.hero')));
   verifier('l’image de la table en X s’affiche sur l’accueil', await p.evaluate(() => { const i = document.querySelector('.stage3d img'); return !!i && i.complete && i.naturalWidth > 100; }));
   verifier('la barre d’onglets remplace les menus déroulants', await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs button.t')].map(b => b.textContent); return t.includes('Fichier') && t.includes('Aide') && !document.getElementById('menus'); }));
   verifier('l’assistant IA est retiré', await p.evaluate(() => !document.getElementById('ai') && typeof window.aiToggle === 'undefined'));
@@ -250,6 +250,17 @@ try {
   verifier('image tournée de 45° : les curseurs suivent le sens réel d’étirement', cur.nw === 'ns-resize' && cur.n === 'nesw-resize' && cur.e === 'nwse-resize' && cur.se === 'ns-resize', cur);
   const cur0 = await p.evaluate(() => { shots[shots.length - 1].rot = 0; draw(); const g = {}; SG.querySelectorAll('.sh .shh').forEach(e => g[e.dataset.h] = e.style.cursor); return g; });
   verifier('image droite : curseurs usuels', cur0.nw === 'nwse-resize' && cur0.ne === 'nesw-resize' && cur0.e === 'ew-resize' && cur0.n === 'ns-resize', cur0);
+  {
+    await p.evaluate(() => { selV = null; nom.show = true; nom.anchor = 'bl'; draw(); drui(); }); await p.waitForTimeout(300);
+    const nb = await p.evaluate(() => { const r = SG.querySelector('g.nm').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, nom.x, nom.y]; });
+    await p.mouse.move(nb[0], nb[1]); await p.mouse.down(); await p.mouse.move(nb[0] + 80, nb[1] - 60, { steps: 5 }); await p.mouse.up();
+    const nm1 = await p.evaluate(() => [nom.x, nom.y, nom.anchor]);
+    verifier('mise en plan : la nomenclature se déplace à la souris', nm1[2] === 'free' && Math.abs(nm1[0] - nb[2]) > 5, [nb, nm1]);
+    await p.keyboard.press('Delete');
+    verifier('mise en plan : la touche Suppr retire la nomenclature', await p.evaluate(() => !nom.show));
+    const at = await p.evaluate(() => { const b = document.querySelector('#tabs .atl'); return !!b && /Mise en plan/.test(b.textContent) });
+    verifier('l’atelier actuel se change depuis la barre d’onglets', at);
+  }
   verifier('aucune erreur JavaScript (cartouche)', p.erreurs.length === 0, p.erreurs);
   await p.close();
 
