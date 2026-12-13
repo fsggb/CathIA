@@ -30,7 +30,14 @@ function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(
  cord=(xs,s0,xe,s1)=>{const pts=[];for(let i=0;i<=NS;i++){const t=i/NS;pts.push(P(xs+(xe-xs)*t,s0*(yt-rr)+(s1*(yt-rr)-s0*(yt-rr))*t,zr-sag*4*t*(1-t)))}for(let i=0;i<NS;i++)segs.push([pts[i],pts[i+1]])},
  rg=(x,s)=>{const key=Math.round(x)+','+s;if(ring.has(key))return;ring.add(key);const c=[];for(let i=0;i<=10;i++){const th=2*Math.PI*i/10;c.push(P(x,s*yt+rr*Math.cos(th)*0,zr+0))}
   const pts=[];for(let i=0;i<=10;i++){const th=2*Math.PI*i/10;pts.push(P(x,s*yt+Math.sin(th)*rr,zr+Math.cos(th)*rr))}for(let i=0;i<10;i++)segs.push([pts[i],pts[i+1]])};
- for(let x=xa;x+d<=xb+1e-6;x+=pitch){cord(x,-1,x+d,1);cord(x+d,-1,x,1);[x,x+d].forEach(u=>{rg(u,-1);rg(u,1)})}
+ const fm=typeof NETFM=='string'?NETFM:'losange',Y=yt-rr;
+ if(fm=='carre'){/* ficelle enroulée autour des deux traverses (sans passer dessus-dessous), puis brins tendus dans l'autre sens, un seul brin à chaque fois */
+  for(let x=xa;x<=xb+1e-6;x+=pitch){cord(x,-1,x,1);rg(x,-1);rg(x,1)}
+  const n=Math.max(1,Math.round(2*Y/pitch)-1);for(let j=1;j<=n;j++){const y=-Y+2*Y*j/(n+1),pts=[];for(let i=0;i<=NS;i++){const t=i/NS,u=(y+Y)/(2*Y);pts.push(P(xa+(xb-xa)*t,y,zr-sag*4*u*(1-u)))}for(let i=0;i<NS;i++)segs.push([pts[i],pts[i+1]])}
+  return segs}
+ for(let x=xa;x+d<=xb+1e-6;x+=pitch){cord(x,-1,x+d,1);cord(x+d,-1,x,1);[x,x+d].forEach(u=>{rg(u,-1);rg(u,1)});
+  /* mailles triangulaires : un brin de plus d'une traverse à l'autre, noué (demi-clé) sur les deux brins qui se croisent */
+  if(fm=='tri')cord(x+d/2,-1,x+d/2,1)}
  return segs}
 function mkNet(par,name,P,yt,zr,xa,xb,railD,pitch){const segs=netDiamond(P,yt,zr,xa,xb,pitch||60,railD/2+3);if(!segs.length)return null;return mkObj('ph',{segs,d:2.5,kind:'filet'},null,name,'#cfc8b8',[0,0,0],[0,0,0],par)}
 
