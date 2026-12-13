@@ -53,6 +53,10 @@ try {
   verifier('en-tête, rail et accueil présents', await p.evaluate(() => !!document.querySelector('#hdr .brand') && document.querySelectorAll('#rail button').length >= 4 && !!document.querySelector('.hero')));
   verifier('l’image de la table en X s’affiche sur l’accueil', await p.evaluate(() => { const i = document.querySelector('.stage3d img'); return !!i && i.complete && i.naturalWidth > 100; }));
   verifier('la barre d’onglets remplace les menus déroulants', await p.evaluate(() => { const t = [...document.querySelectorAll('#tabs button.t')].map(b => b.textContent); return t.includes('Fichier') && t.includes('Aide') && !document.getElementById('menus'); }));
+  {
+    const g = await p.evaluate(async () => { const a0 = document.getElementById('heroImg').src; heroGo(1); await new Promise(r => setTimeout(r, 500)); const a1 = document.getElementById('heroImg').src; heroGo(-1); await new Promise(r => setTimeout(r, 500)); const a2 = document.getElementById('heroImg').src; heroGo(0, 8); await new Promise(r => setTimeout(r, 500)); const a3 = document.getElementById('heroImg').src; return { a0, a1, a2, a3, dots: document.querySelectorAll('.hdots button').length, on: [...document.querySelectorAll('.hdots button')].findIndex(b => b.classList.contains('on')), fl: document.querySelectorAll('.hnav').length } });
+    verifier('accueil : flèches et pastilles changent le meuble de la galerie', g.a1 !== g.a0 && g.a2 === g.a0 && /etabli/.test(g.a3) && g.dots === 9 && g.on === 8 && g.fl === 2, g);
+  }
   verifier('l’assistant IA est retiré', await p.evaluate(() => !document.getElementById('ai') && typeof window.aiToggle === 'undefined'));
   const liste = await p.evaluate(() => window.cathia.commands());
   verifier('le cœur expose ses commandes', Array.isArray(liste) && liste.length >= 30, liste.length);
@@ -292,7 +296,13 @@ try {
       await p.evaluate(() => { fitSheet(); msel = []; selE = []; selV = null; selN = false; nom.show = false; draw(); }); await p.waitForTimeout(200);
       const ed = await p.evaluate(() => { const w = views.find(v => v.segs && v.segs.length > 3) || views[0]; vdata(w); const g = w.segs.slice().sort((a, b) => Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]))[0], m = SP(w, [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]), M = SG.getScreenCTM(); return [m[0] * M.a + M.e, m[1] * M.d + M.f, dims.length] });
       await p.mouse.click(ed[0], ed[1]);
-      verifier('un clic simple ne sélectionne aucune arête', await p.evaluate(() => selE.length === 0));
+      verifier('un clic sur le trait d’une arête la sélectionne (sans bloquer le déplacement)', await p.evaluate(() => selE.length === 1));
+      const v0 = await p.evaluate(() => views.map(w => [w.x, w.y]));
+      await p.mouse.move(ed[0], ed[1]); await p.mouse.down(); await p.mouse.move(ed[0] + 25, ed[1] + 15, { steps: 5 }); await p.mouse.up();
+      verifier('glisser depuis une arête déplace la vue au lieu de sélectionner', await p.evaluate(v => selE.length === 0 && views.some((w, i) => Math.abs(w.x - v[i][0]) > 3), v0));
+      await p.evaluate(() => { views.forEach((w, i) => { w.x = (v => v)(w.x); }); });
+      const ed2 = await p.evaluate(() => { const w = views.find(v => v.segs && v.segs.length > 3) || views[0]; vdata(w); const g = w.segs.slice().sort((a, b) => Math.hypot(b[2] - b[0], b[3] - b[1]) - Math.hypot(a[2] - a[0], a[3] - a[1]))[0], m = SP(w, [(g[0] + g[2]) / 2, (g[1] + g[3]) / 2]), M = SG.getScreenCTM(); return [m[0] * M.a + M.e, m[1] * M.d + M.f] });
+      ed[0] = ed2[0]; ed[1] = ed2[1]; await p.evaluate(() => { selE = []; ov(); });
       await p.keyboard.down('Control'); await p.mouse.click(ed[0], ed[1]); await p.keyboard.up('Control');
       verifier('Ctrl + clic sélectionne une arête et propose les types de cote', await p.evaluate(() => selE.length === 1 && !!document.querySelector('#eb button')));
       await p.evaluate(() => edgeDim('h'));
@@ -353,16 +363,16 @@ try {
   await p.evaluate(() => closeMd());
   for (const k of ['etagere', 'cuisine', 'prepa']) {
     await p.evaluate(k => { tabClick('Créer'); exWin(k) }, k); await p.waitForTimeout(2200); await p.click('[data-wz="1"]');
-    const m = await p.evaluate(() => { const f = document.querySelector('.ofs'); return { defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.wiz button')].map(e => e.textContent), tuiles: document.querySelectorAll('.tl button').length, liste: !!document.querySelector('.exs tr') } });
+    const m = await p.evaluate(() => { const f = document.querySelector(".ofs"); return { vh: innerHeight, ch: f.clientHeight, defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.wiz button')].map(e => e.textContent), tuiles: document.querySelectorAll('.tl button').length, liste: !!document.querySelector('.exs tr') } });
     verifier(`fenêtre « ${k} » : étapes, choix visuels, liste de débit, sans défilement`, m.defil <= 8 && m.ok && m.titres.length >= 3 && m.tuiles > 3 && m.liste, m);
     await p.evaluate(() => closeMd());
   }
   {
     await p.evaluate(() => exWin('cuisine')); await p.waitForTimeout(1600);
     const n0 = await p.locator('#ovh .mvh').count(); await p.locator('#ovh .mvh').first().click(); await p.waitForTimeout(400);
-    let ok = false; try { await p.locator('#cm >> text=Planches fendues').first().click({ timeout: 3000 }); ok = true } catch (e) { }
+    let ok = false; try { await p.locator('.lvp [data-lvt="plat"]').click({ timeout: 3000 }); await p.locator('.lvp [data-lvp="fendu"]').click({ timeout: 3000 }); await p.waitForTimeout(300); ok = await p.evaluate(() => !!document.querySelector('.lvp .tl button.on[data-lvp="fendu"]')) } catch (e) { }
     await p.waitForTimeout(1200); const lv = { n0, ok };
-    verifier('plateau par plateau : pastilles dans l’aperçu et menu de choix du type', lv.n0 >= 3 && lv.ok, lv);
+    verifier('plateau par plateau : la pastille de l’aperçu ouvre le réglage de cette étagère dans l’assistant', lv.n0 >= 3 && lv.ok, lv);
     await p.evaluate(() => closeMd());
     const mx = await p.evaluate(() => { const g = (asm, fm) => { const q = exQ('prepa', { ...Object.fromEntries(EXQ.prepa.map(([id, , v]) => [id, v])), asm, fm }); return buildTemp('prepa', q).length }; return { mixte: g('mixte', 'losange'), mibois: g('mibois', 'losange'), tri: g('mixte', 'tri'), carre: g('mixte', 'carre') } });
     verifier('« mi-bois seuls » diffère de « mi-bois + tenons » ; les 3 formes de mailles se construisent', mx.mibois !== mx.mixte && mx.tri > 0 && mx.carre > 0, mx);
