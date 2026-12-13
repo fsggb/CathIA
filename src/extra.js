@@ -21,9 +21,10 @@ function nomAsmBuild(){const rows=asmRows(),f=nom.sz/3,rh=nom.sz*1.5,C=[['n','N�
  if(!rows.length){s+=`<text x="1.5" y="${fx(y+rh*.72)}">Aucun assemblage</text>`;y+=rh}
  x=0;const vl=C.slice(0,-1).map(([k],i)=>{x+=W[i];return`<line x1="${fx(x)}" y1="${fx(rh)}" x2="${fx(x)}" y2="${fx(y)}" stroke="#666" stroke-width=".15"/>`}).join('');
  return{w,h:y,svg:`<rect x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="#fff"/>`+hdr+vl+s+`<rect class="fr" x="0" y="0" width="${fx(w)}" height="${fx(y)}" fill="none" stroke="#111" stroke-width=".5"/>`}}
-function nomAsmSvg(){const b2=nomAsmBuild(),A=nom.anchor,showN=nom.show&&objs.length;let ax,ay;
+function nomAsmSvg(clean){const b2=nomAsmBuild(),A=nom.anchor,showN=nom.show&&objs.length;let ax,ay;
  if(showN){ax=nom.x;ay=(A=='bl'||A=='br')?nom.y-b2.h-4:nom.y+(nom.bh||0)+4}else if(A=='bl'){ax=14;ay=283-b2.h}else if(A=='br'){ax=408-b2.w;ay=244-b2.h}else if(A=='tl'){ax=14;ay=14}else if(A=='tr'){ax=408-b2.w;ay=14}else{ax=nom.x;ay=nom.y}
- nom.aw=b2.w;nom.ah=b2.h;return`<g class="nm nm2" transform="translate(${fx(ax)} ${fx(ay)})">${b2.svg}</g>`}
+ if(nom.afree){ax=nom.ax;ay=nom.ay}
+ nom.aw=b2.w;nom.ah=b2.h;nom.acx=ax;nom.acy=ay;const on=!clean&&selN&&selNA;return`<g class="nma${on?' on':''}" data-nma="1" transform="${tabTr(ax,ay,b2.w,b2.h,nom.arot)}">${b2.svg}${on?boxHandles(b2.w,b2.h,'nh','a',nom.arot):''}</g>`}
 
 /* ----- filet de ficelle : mailles en losange tendues d'un cadre à l'autre, très légèrement creusées, anneaux autour des barres ----- */
 function netDiamond(P,yt,zr,xa,xb,pitch,rr){const segs=[],gap=2*yt,sag=Math.min(24,Math.max(8,gap*.035)),d=2*pitch,NS=8,ring=new Set(),

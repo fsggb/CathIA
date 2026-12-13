@@ -164,8 +164,8 @@ try {
   await p.evaluate(() => { for (let i = 0; i < 12; i++) SG.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: 700, clientY: 400, bubbles: true, cancelable: true })); vb[0] = -9999; vb[1] = 9999; clampVB(); });
   const vis = await p.evaluate(() => vb[0] >= -SHM - .01 && vb[0] + vb[2] <= SHW + SHM + .01 && vb[1] >= -SHM - .01 && vb[1] + vb[3] <= SHH + SHM + .01);
   verifier('la feuille ne peut pas sortir de la vue', vis);
-  const dedans = await p.evaluate(() => { views[0].x = 5000; views[0].y = -300; texts.push({ id: 99, x: 9999, y: 9999, t: 'Texte', sz: 3.5 }); draw(); const w = views[0]; return w.x + w.W * w.s <= SHW + .01 && w.y >= -.01 && texts[texts.length - 1].x < SHW && texts[texts.length - 1].y <= SHH; });
-  verifier('aucun élément ne sort de la feuille', dedans);
+  const dedans = await p.evaluate(() => { views[0].x = 5000; views[0].y = -300; texts.push({ id: 99, x: 9999, y: 9999, t: 'Texte', sz: 3.5 }); draw(); const w = views[0]; return w.x < SHW && w.x + w.W * w.s > 0 && w.y + w.H * w.s > 0 && texts[texts.length - 1].x < SHW && texts[texts.length - 1].y <= SHH; });
+  verifier('un élément peut dépasser un peu de la feuille mais jamais la quitter', dedans);
   const smart = await p.evaluate(() => { setTool('cote'); return tool === 'cote' && !!TABS['Mise en plan'].flatMap(g => g[1]).find(b => b[0] == 'cote'); });
   verifier('l’outil « Cote (auto) » est disponible', smart);
   await p.evaluate(() => tabClick('Créer'));
@@ -240,12 +240,20 @@ try {
   const ct = await p.evaluate(() => { const t = SG.textContent; return { champs: ['TITRE', 'N° DE PLAN', 'DESSINÉ PAR', 'DATE', 'ÉCHELLE', 'FEUILLE', 'FORMAT', 'PROJECTION'].every(x => t.includes(x)), absents: !/SOCIÉTÉ|MATIÈRE|INDICE/.test(t), eur: /EUROPÉENNE/.test(t) }; });
   verifier('cartouche : champs utiles, sans société, matière ni indice', ct.champs && ct.absents, ct);
   verifier('cartouche : symbole de projection européenne', ct.eur);
-  const vr = await p.evaluate(() => { selV = views[0]; draw(); const h = SG.querySelector('.vh[data-h="se"]'); return !!h && SG.querySelectorAll('.vh').length === 8 && h.style.cursor === 'nwse-resize'; });
-  verifier('une vue sélectionnée a 8 poignées de redimensionnement', vr);
+  const vr = await p.evaluate(() => { selV = views[0]; draw(); const h = SG.querySelector('.vh[data-h="se"]'); return !!h && SG.querySelectorAll('.vh').length === 9 && h.style.cursor === 'nwse-resize'; });
+  verifier('une vue sélectionnée a 8 poignées + la poignée de rotation', vr);
   const h = await p.evaluate(() => { const r = SG.querySelector('.vh[data-h="se"]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, views[0].s, views[0].W * views[0].s]; });
   await p.mouse.move(h[0], h[1]); await p.mouse.down(); await p.mouse.move(h[0] + 60, h[1] + 40, { steps: 5 }); await p.mouse.up();
   const s1 = await p.evaluate(() => [views[0].s, views[0].W * views[0].s]);
   verifier('glisser une poignée de vue change son échelle (la vue grandit)', s1[0] > h[2] && s1[1] > h[3], [h, s1]);
+  {
+    const r = await p.evaluate(() => { selV = views[0]; draw(); const e = SG.querySelector('.vh[data-h="rot"]'), b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] });
+    await p.mouse.move(r[0], r[1]); await p.mouse.down(); await p.mouse.move(r[0] + 50, r[1] + 20, { steps: 6 }); await p.mouse.up();
+    verifier('vue : la poignée de rotation fait pivoter la vue', await p.evaluate(() => Math.abs(views[0].rot || 0) > 3));
+    const m = await p.evaluate(() => { const w = views[0]; w.rot = 0; selV = w; draw(); const b = SG.querySelector('.vw .bd').getBoundingClientRect(); return [b.x + b.width / 2, b.y + 2, w.x, w.y] });
+    await p.mouse.move(m[0], m[1]); await p.mouse.down(); await p.mouse.move(m[0] + 40, m[1] + 30, { steps: 5 }); await p.mouse.up();
+    verifier('vue sélectionnée : se déplace en tirant son cadre', await p.evaluate(a => Math.abs(views[0].x - a[2]) > 3 || Math.abs(views[0].y - a[3]) > 3, m), m);
+  }
   const cur = await p.evaluate(() => { shots.push({ id: sid++, x: 200, y: 60, w: 60, h: 40, src: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', nm: 'x', img: 1, rot: 45, c: [0, 0, 0, 0] }); selS = shots[shots.length - 1]; selV = null; draw(); const g = {}; SG.querySelectorAll('.sh .shh').forEach(e => g[e.dataset.h] = e.style.cursor); return g; });
   verifier('image tournée de 45° : les curseurs suivent le sens réel d’étirement', cur.nw === 'ns-resize' && cur.n === 'nesw-resize' && cur.e === 'nwse-resize' && cur.se === 'ns-resize', cur);
   const cur0 = await p.evaluate(() => { shots[shots.length - 1].rot = 0; draw(); const g = {}; SG.querySelectorAll('.sh .shh').forEach(e => g[e.dataset.h] = e.style.cursor); return g; });
@@ -256,6 +264,19 @@ try {
     await p.mouse.move(nb[0], nb[1]); await p.mouse.down(); await p.mouse.move(nb[0] + 80, nb[1] - 60, { steps: 5 }); await p.mouse.up();
     const nm1 = await p.evaluate(() => [nom.x, nom.y, nom.anchor]);
     verifier('mise en plan : la nomenclature se déplace à la souris', nm1[2] === 'free' && Math.abs(nm1[0] - nb[2]) > 5, [nb, nm1]);
+    const nh = await p.evaluate(() => ({ n: SG.querySelectorAll('.nm .nh').length, r: (() => { const e = SG.querySelector('.nm .nh[data-h="rot"]'); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2] })() }));
+    verifier('tableau sélectionné : 8 poignées + rotation', nh.n === 9 && !!nh.r, nh);
+    if (nh.r) { await p.mouse.move(nh.r[0], nh.r[1]); await p.mouse.down(); await p.mouse.move(nh.r[0] + 60, nh.r[1] + 30, { steps: 6 }); await p.mouse.up(); }
+    verifier('tableau : la rotation fonctionne', await p.evaluate(() => Math.abs(nom.rot || 0) > 3));
+    const se = await p.evaluate(() => { nom.rot = 0; draw(); const e = SG.querySelector('.nm .nh[data-h="se"]'), b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, nom.sz] });
+    await p.mouse.move(se[0], se[1]); await p.mouse.down(); await p.mouse.move(se[0] + 40, se[1] + 20, { steps: 5 }); await p.mouse.up();
+    verifier('tableau : une poignée change la taille', await p.evaluate(sz => nom.sz > sz + .05, se[2]), se);
+    const va = await p.evaluate(() => { nom.asm = true; selN = false; draw(); const g = SG.querySelector('g.nma'); if (!g) return null; const r = g.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, nom.x, nom.y, nom.acx, nom.acy] });
+    if (va) { await p.mouse.move(va[0], va[1]); await p.mouse.down(); await p.mouse.move(va[0] + 50, va[1] + 50, { steps: 5 }); await p.mouse.up(); }
+    verifier('tableau des assemblages : se déplace sans entraîner la nomenclature', !!va && await p.evaluate(a => nom.x === a[2] && nom.y === a[3] && (nom.acx !== a[4] || nom.acy !== a[5]), va), va);
+    await p.keyboard.press('Delete');
+    verifier('Suppr retire le tableau des assemblages seul', await p.evaluate(() => nom.asm === false && nom.show === true));
+    await p.evaluate(() => { selN = true; selNA = false; draw() });
     await p.keyboard.press('Delete');
     verifier('mise en plan : la touche Suppr retire la nomenclature', await p.evaluate(() => !nom.show));
     const at = await p.evaluate(() => { const b = document.querySelector('#tabs .atl'); return !!b && /Mise en plan/.test(b.textContent) });
