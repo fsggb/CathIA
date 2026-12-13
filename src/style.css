@@ -404,3 +404,14 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 .tl button svg{width:44px;height:28px}.tl button{padding:4px 3px 3px;gap:2px}.tl button.on{padding:3px 2px 2px}.tll{margin:2px 0 2px}.tl{margin-bottom:3px;gap:5px}
 
 #heroImg{transition:opacity .3s}
+
+/* Fichier : volet à gauche comme dans Word */
+.bs{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100%}
+.bsn{background:var(--navy);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.bsn button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;color:#d9ddf7;padding:11px 12px;font-size:14.5px;text-align:left;cursor:pointer}
+.bsn button:hover{background:rgba(255,255,255,.1)}.bsn button.on{background:#fff;color:var(--navy);font-weight:600}
+.bsh{font:600 26px var(--serif);color:var(--navy);margin:0 0 6px}.bss{margin:0 0 18px;color:#3d4160}
+.bsp{padding:clamp(16px,3vw,34px);overflow:auto;max-width:1180px}.bsp .home{padding:0;margin:0}
+.bsb{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin:0 0 14px;max-width:720px}
+.bsb h3{margin:0 0 6px;font-size:16px;color:var(--navy);display:flex;gap:8px;align-items:center}.bsb p{margin:0 0 12px;color:#3d4160;line-height:1.5}.bsb ol{margin:0 0 12px;padding-left:20px;line-height:1.6}
+@media(max-width:700px){.bs{grid-template-columns:1fr}.bsn{flex-direction:row;overflow:auto}.bsn span{display:none}}

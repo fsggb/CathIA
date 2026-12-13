@@ -87,7 +87,7 @@ function importSvg(t,name){const m=/<metadata id="cathia-plan"><!\[CDATA\[([\s\S
 
 /* ----- fiche de caractérisation (recherche pertinente) ----- */
 function ficheDlg(title,pub,then){const f=meta.fiche||{},u=f.u||[],p=f.par||[];
- const F=[{k:'n',l:'Nom du projet',t:'txt',v:meta.titre||'Mon projet'},{k:'type',l:'Type d’installation',t:'sel',v:f.type||'',o:[['','— choisir —'],...FTYPES]},{k:'tx',l:'Si « Autre » : précisez',t:'txt',v:f.tx||''},{k:'dif',l:'Niveau de difficulté',t:'sel',v:f.dif||'',o:[['','— choisir —'],...FDIF.map((l,i)=>[i+1,(i+1)+' – '+l])]},
+ const F=[{k:'who',t:'info',l:pub?'<b>Modèle proposé : « '+esc(meta.titre||'Mon projet')+' »</b>, celui qui est ouvert maintenant ('+objs.length+' pièces). Rien d’autre n’est envoyé.':'<b>Projet enregistré : « '+esc(meta.titre||'Mon projet')+' »</b> ('+objs.length+' pièces), dans le dossier CathIA de votre Drive.'},{k:'n',l:'Nom du projet',t:'txt',v:meta.titre||'Mon projet'},{k:'type',l:'Type d’installation',t:'sel',v:f.type||'',o:[['','— choisir —'],...FTYPES]},{k:'tx',l:'Si « Autre » : précisez',t:'txt',v:f.tx||''},{k:'dif',l:'Niveau de difficulté',t:'sel',v:f.dif||'',o:[['','— choisir —'],...FDIF.map((l,i)=>[i+1,(i+1)+' – '+l])]},
   {k:'i1',t:'info',l:'<b>À quelles unités est-il destiné ?</b>'},...FUNI.map(([a,b])=>({k:'u_'+a,l:b,t:'chk',v:u.includes(a)})),{k:'i2',t:'info',l:'<b>Qui peut le construire ?</b>'},...FPAR.map(([a,b])=>({k:'p_'+a,l:b,t:'chk',v:p.includes(a)})),
   {k:'h',l:'Durée de construction estimée (heures, 0 = inconnue)',t:'num',v:f.h||0},{k:'d',l:'Description courte (matériel, conseils…)',t:'txt',v:f.desc||''}];
  if(!pub)F.push({k:'pdf',l:'Inclure aussi le PDF du plan',t:'chk',v:false});

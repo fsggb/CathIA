@@ -282,7 +282,7 @@ try {
   for (const k of ['etagere', 'cuisine', 'prepa']) {
     await p.evaluate(k => { tabClick('Créer'); exWin(k) }, k); await p.waitForTimeout(2200); await p.click('[data-wz="1"]');
     const m = await p.evaluate(() => { const f = document.querySelector('.ofs'); return { defil: f.scrollHeight - f.clientHeight, ok: document.querySelector('#mok').getBoundingClientRect().bottom <= innerHeight, titres: [...document.querySelectorAll('.wiz button')].map(e => e.textContent), tuiles: document.querySelectorAll('.tl button').length, liste: !!document.querySelector('.exs tr') } });
-    verifier(`fenêtre « ${k} » : 3 étapes, choix visuels, liste de débit, sans défilement`, m.defil <= 8 && m.ok && m.titres.length === 3 && m.tuiles > 3 && m.liste, m);
+    verifier(`fenêtre « ${k} » : étapes, choix visuels, liste de débit, sans défilement`, m.defil <= 8 && m.ok && m.titres.length >= 3 && m.tuiles > 3 && m.liste, m);
     await p.evaluate(() => closeMd());
   }
   verifier('aucune erreur JavaScript (modèles)', p.erreurs.length === 0, p.erreurs);

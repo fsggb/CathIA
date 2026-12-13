@@ -571,6 +571,11 @@ function schema(k,v){const n=x=>fr(Math.round((+x||0)*10)/10);
  return''}
 /* ----- construction de la fenêtre ----- */
 const isMm=f=>(!f.t||f.t=='num')&&/\(mm\)/.test(f.l||''),lbl=f=>{const b=f.r?`<b class="rf" data-r="${f.r}">${f.r}</b>`:'';return b+(isMm(f)?f.l.replace('(mm)','('+us()+')'):U(f.l||''))};
+const NETI=m=>{const N='#3b4a7a',D='#8a5a2b',r=y=>`<rect x="2" y="${y-3}" width="52" height="6" rx="3" fill="${D}"/>`;let c='';
+ if(m=='lo'){for(let x=2;x<=44;x+=8){c+=`<path d="M${x+2} 6Q${x+8} 18 ${x+14} 30M${x+14} 6Q${x+8} 18 ${x+2} 30" />`}}
+ else if(m=='tri'){for(let x=2;x<=44;x+=8){c+=`<path d="M${x+2} 6Q${x+8} 18 ${x+14} 30M${x+14} 6Q${x+8} 18 ${x+2} 30"/>`}for(let x=10;x<=50;x+=8)c+=`<path d="M${x} 6V30"/>`}
+ else{for(let x=6;x<=50;x+=7)c+=`<path d="M${x} 6V30"/>`;for(let y=12;y<=24;y+=6)c+=`<path d="M4 ${y}H52"/>`}
+ return r(5)+r(31)+`<g stroke="${N}" stroke-width="1.3" fill="none">${c}</g>`};
 const tileIc=(k,v)=>{if(k=='nb'||k=='nbb')return'';const W='#e6c590',D='#8a5a2b',N='#3b4a7a',V=String(v),
  S=b=>`<svg viewBox="0 0 56 36" width="56" height="36" fill="none" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`,
  rail=y=>`<rect x="3" y="${y-2.5}" width="50" height="5" rx="2.5" fill="${D}"/>`,
@@ -579,7 +584,9 @@ const tileIc=(k,v)=>{if(k=='nb'||k=='nbb')return'';const W='#e6c590',D='#8a5a2b'
  const M={
   droit:()=>rail(10)+rail(26)+xs.map(rod).join('')+xs.map(x=>`<rect x="${x-2.6}" y="7.5" width="5.2" height="5" fill="none"/>`).join(''),
   tresse:()=>rail(10)+rail(26)+xs.map(rod).join('')+xs.map((x,i)=>{const y=i%2?26:10,y2=i%2?10:26;return`<rect x="${x-4.4}" y="${y-2.5}" width="8.8" height="5" rx="2.5" fill="${D}"/>`}).join('')+xs.map((x,i)=>`<rect x="${x-4.4}" y="${(i%2?10:26)-2.5}" width="8.8" height="5" rx="2.5" fill="none"/>`).join(''),
-  filet:()=>rail(5)+rail(31)+`<rect x="5" y="8" width="46" height="20" fill="none" stroke="${N}" stroke-width="1.6"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${5+i*6.57} 8V28" stroke="${N}" stroke-width=".9"/>`).join('')+[1,2,3,4].map(i=>`<path d="M5 ${8+i*4}H51" stroke="${N}" stroke-width=".9"/>`).join(''),
+  filet:()=>NETI('lo'),filetOld:()=>rail(5)+rail(31)+`<rect x="5" y="8" width="46" height="20" fill="none" stroke="${N}" stroke-width="1.6"/>`+[0,1,2,3,4,5,6,7].map(i=>`<path d="M${5+i*6.57} 8V28" stroke="${N}" stroke-width=".9"/>`).join('')+[1,2,3,4].map(i=>`<path d="M5 ${8+i*4}H51" stroke="${N}" stroke-width=".9"/>`).join(''),
+  plat:()=>rail(8)+rail(28)+[8,16,24,32,40,48].map(x=>`<rect x="${x-2.6}" y="4" width="5.2" height="28" rx="2.6" fill="${W}" stroke="${D}" stroke-width="1"/>`).join(''),
+  losange:()=>NETI('lo'),tri:()=>NETI('tri'),carre:()=>NETI('ca'),
   fendu:()=>rail(8)+rail(28)+[6,17,28,39].map(x=>`<rect x="${x}" y="4" width="10.5" height="28" rx="1.5" fill="${W}" stroke="${D}" stroke-width="1"/><path d="M${x+5.2} 7V29" stroke="${D}" stroke-width=".8" stroke-dasharray="3 2.4"/>`).join(''),
   non:()=>`<rect x="6" y="6" width="44" height="24" rx="3" stroke="#a0a0a0" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M20 12L36 24M36 12L20 24" stroke="#a0a0a0" stroke-width="1.8"/>`,
   hache:()=>`<path d="M4 12H24L38 15V21L24 24H4Z" fill="${W}" stroke="${D}" stroke-width="1.4"/><path d="M38 14H52V22H38" fill="${W}" stroke="${D}" stroke-width="1.2" stroke-dasharray="3 2"/>`,
@@ -1049,7 +1056,7 @@ function why(f){if(!f||typeof sel=='undefined')return'';const W=sel.filter(isWoo
  return''}
 let fsec='accueil';
 const UTIL_TABS=['Fichier','Contrôle','Affichage','Aide'];
-function tabClick(t){if(t=='Opérations')t='Créer';if(document.body.classList.contains('act'))closeMd();curTab=t;if(!UTIL_TABS.includes(t)){viewTab=t;setMode(t)}buildRibbon();vbarBuild()}
+function tabClick(t){if(t=='Opérations')t='Créer';if(t=='Fichier'){window._bs='accueil';t='Accueil'}if(document.body.classList.contains('act'))closeMd();curTab=t;if(!UTIL_TABS.includes(t)){viewTab=t;setMode(t)}buildRibbon();vbarBuild()}
 function setMode(t){const b=document.body.classList;b.toggle('dm',t=='Mise en plan');b.toggle('sk',t=='Esquisse');b.toggle('nm',t=='Nomenclature');b.toggle('lb',t=='Bibliothèque de modèles'||t=='Modèles partagés');b.toggle('hm',t=='Accueil');if(t=='Accueil')setTimeout(homeShow);hideCm();sideShow();if(t=='Nomenclature')nomTab();if(t=='Bibliothèque de modèles')libShow('ref');if(t=='Modèles partagés')libShow('com');
  if(t=='Mise en plan'){pend=null;requestAnimationFrame(()=>{if(window.__shfit)clampVB();else{window.__shfit=1;fitSheet()}});draw();drui()}else if(t=='Esquisse'){skDraw();skui()}else{rs();ui()}}
 function toggleExpert(){expert=!expert;if(!expert&&EXPERT_ONLY.includes(viewTab)){tabClick('Créer')}try{localStorage.setItem('cathia.expert',expert?'1':'0')}catch(e){}buildRibbon();msg(expert?'Vous êtes maintenant en MODE EXPERT (Formes, Esquisse, Nomenclature, traits cachés).':'Vous êtes maintenant en MODE SIMPLE.')}
@@ -1230,12 +1237,12 @@ IC.prepa=IC.table;IC.cuisine=IC.table;IC.vaisselier=IC.table;IC.etagere=IC.table
 /* ----- Bibliothèque de modèles : galerie de captures 3D (pas d'icônes) ----- */
 /* les vignettes sont des fichiers du dépôt (library/vignettes/<modèle>.png), pas du code : l'application se charge plus vite */
 const LIBC={},libUrl=k=>'library/vignettes/'+k+'.png',LIBD={etabli:'Corps à 2 perches, pédale, palonnier',banc:'Rondin fendu sur 4 pieds',fauteuil:'Fauteuil carré à accoudoirs',bancdos:'Montants arrière inclinés, assise en 2 demi-rondins, dossier fendu',bancdiag:'Diagonales pied + dossier, assise rondin à tenons plats',table:'X, claies tressées / droites / filet',prepa:'Rondins fendus dessus, claies dessous',cuisine:'Plan 90 cm + colonne, étagères tous les 45 cm',etagere:'Claies, quart de bois, filet',vaisselier:'Largeur de bassine, filet de 3 cm'};
-function libThumb(k){if(LIBC[k]&&/^data:/.test(LIBC[k]))return LIBC[k];const q={};EXQ[k].forEach(([id,,v,t])=>q[id]=t=='chk'?!!v:t=='sel'?String(v):+v);
- const items=buildTemp(k,{...q,pv:true}),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(360,270);const s2=new THREE.Scene();s2.background=new THREE.Color(0xf4f5f7);s2.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(500,-800,1000);s2.add(dl);
+function libThumb(k,W,Hh){const big=!!W;W=W||360;Hh=Hh||270;if(!big&&LIBC[k]&&/^data:/.test(LIBC[k]))return LIBC[k];const q={};EXQ[k].forEach(([id,,v,t])=>q[id]=t=='chk'?!!v:t=='sel'?String(v):+v);
+ const items=buildTemp(k,{...q,pv:true}),r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,Hh);const s2=new THREE.Scene();s2.background=new THREE.Color(0xf4f5f7);s2.add(new THREE.AmbientLight(0xffffff,.75));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(500,-800,1000);s2.add(dl);
  const box=new THREE.Box3(),grp=new THREE.Group();s2.add(grp);
  for(const it of items){const m=new THREE.Mesh(it.tg,new THREE.MeshStandardMaterial({color:it.color,roughness:.75,metalness:.05,side:THREE.DoubleSide}));if(it.eg)m.add(new THREE.LineSegments(it.eg,new THREE.LineBasicMaterial({color:0x333333})));m.position.set(...it.pos);m.rotation.order='ZYX';m.rotation.set(...it.rot.map(d=>d*D));grp.add(m);box.expandByObject(m)}
- const c=box.getCenter(new THREE.Vector3()),sp=box.getBoundingSphere(new THREE.Sphere()),cam2=new THREE.PerspectiveCamera(35,360/270,10,200000);cam2.up.set(0,0,1);const d=new THREE.Vector3(.75,-1,.6).normalize(),dist=sp.radius/Math.tan(35*Math.PI/360)*1.05;cam2.position.copy(c).addScaledVector(d,dist);cam2.lookAt(c);
- r.render(s2,cam2);const url=r.domElement.toDataURL('image/png');r.dispose();try{r.forceContextLoss()}catch(e){}return LIBC[k]=url}
+ const c=box.getCenter(new THREE.Vector3()),sp=box.getBoundingSphere(new THREE.Sphere()),cam2=new THREE.PerspectiveCamera(35,W/Hh,10,200000);cam2.up.set(0,0,1);const d=new THREE.Vector3(.75,-1,.6).normalize(),dist=sp.radius/Math.tan(35*Math.PI/360)*1.05;cam2.position.copy(c).addScaledVector(d,dist);cam2.lookAt(c);
+ r.render(s2,cam2);const url=r.domElement.toDataURL('image/png');r.dispose();try{r.forceContextLoss()}catch(e){}return big?url:(LIBC[k]=url)}
 
 function viewPanel(){const e=$('#pvw');if(!e)return;e.innerHTML=`<h4>Affichage</h4><div class="r">${[['iso','Iso'],['front','Face'],['back','Arrière'],['right','Droite'],['left','Gauche'],['top','Dessus'],['bottom','Dessous']].map(([k,l])=>`<button onclick="setView('${k}')">${l}</button>`).join('')}<button onclick="fit()">Tout voir</button></div><label class="ck"><input type="checkbox" ${showDims?'checked':''} onchange="toggleDims()"> Cotes 3D de la pièce sélectionnée</label><label class="ck"><input type="checkbox" ${ghost?'checked':''} onchange="toggleGhost()"> Transparence</label><label class="ck"><input type="checkbox" ${gr.visible?'checked':''} onchange="toggleGrid()"> Grille et axes</label><label class="ck"><input type="checkbox" ${cam===camO?'checked':''} onchange="toggleProj();projLbl()"> Vue isométrique (orthographique)</label>`}
 function gotoPage(i){planOn=true;tabClick('Mise en plan');if(i<0)addPage();else loadPage(i)}
@@ -1839,7 +1846,7 @@ function skRevolve(){const g=skSolid(true);if(!g)return;const ys=sk.sh.flatMap(s
 /* =====================  Bibliothèque de modèles : mobilier du livre aux dimensions réglables  ===================== */
 const eul=u=>{const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(...nrm(u))),E=new THREE.Euler().setFromQuaternion(q,'ZYX');return[E.x/D,E.y/D,E.z/D]};
 const bar=(name,A,B,d,par,col)=>{const v=sub(B,A);return mkObj('trav',{d,L:len(v)},null,name,col||WC[nid%4],A,eul(v),par)};
-let EXSTY='hache';
+let EXSTY='hache',NETFM='losange';
 const TJ=(T,R,o)=>{const df=tenonDefaults(T,R);try{return mkTenon(T,R,Object.assign({style:EXSTY,d:Math.max(8,Math.round(df.d)),mort:'thru'},o))}catch(e){throw new Error(T.name+' → '+R.name+' : '+e.message)}};
 function drill(o,P,u,d,lab){const A=axisOf(o),L=2*(len(sub(A.p1,A.p0))+crossMin(o));o.ops.push({k:'hole',o:w2l(o,P),u:dw2l(o,nrm(u)),s0:-L,s1:L,r:d/2,lab});refresh(o)}
 function drillBlind(o,P,u,d,depth,lab){o.ops.push({k:'hole',o:w2l(o,P),u:dw2l(o,nrm(u)),s0:-150,s1:depth,r:d/2,lab});refresh(o)}
@@ -1847,15 +1854,15 @@ function drillBlind(o,P,u,d,depth,lab){o.ops.push({k:'hole',o:w2l(o,P),u:dw2l(o,
 function halfLog(name,A,B,d,nf,par,col){const o=bar(name,A,B,d,par,col),dl=dw2l(o,nf),[e1,e2]=bas([0,0,1]),th=Math.atan2(dot(dl,e2),dot(dl,e1))/D,res=fendre(o,{mode:'demi',start:th-90,gap:0}),c0=mul(add(A,B),.5);let best=null,bv=1e18;res.forEach(p=>{const[mn,mx]=bounds([p]),v=dot(sub(mul(add(mn,mx),.5),c0),nf);if(v<bv){bv=v;best=p}});res.filter(x=>x!==best).forEach(x=>rmObjs([x]));best.name=name;best.par=par;return best}
 const EXN={etabli:'Établi de camp',banc:'Banc court',fauteuil:'Fauteuil carré',bancdos:'Banc à dossier',bancdiag:'Banc à dossier (diagonales)',table:'Table à pieds en X',prepa:'Table de prépa',cuisine:'Table de prépa avec étagère',etagere:'Étagère',vaisselier:'Vaisselier'};
 const EXQ={
- etabli:[['ten','Tenons','hache','sel',[['hache','À la hachette'],['scie','Sciés']]],['L','Longueur des perches du corps (mm)',2500],['dP','Diamètre des perches (mm)',100],['dPed','Diamètre de la pédale (mm)',60],['ang','Inclinaison du corps (°)',20],['ecart','Écartement des pieds au sol (mm)',1000]],
+ etabli:[['ten','Tenons','hache','sel',[['hache','À la hachette'],['scie','Sciés']]],['L','Longueur des perches du corps (mm)',2500],['dP','Diamètre des perches (mm)',100],['dPed','Diamètre de la pédale (mm)',60],['ang','Inclinaison du corps (°)',20],['ecart','Écartement des pieds au sol (mm)',1000],['dpi','Diamètre des pieds (mm, 40 à 80)',60]],
  banc:[['ten','Tenons','hache','sel',[['hache','À la hachette'],['scie','Sciés']],1],['L','Longueur du banc (mm)',1500],['dL','Diamètre du rondin (mm, 150 au maximum)',120],['h','Hauteur de l’assise (mm)',450],['fendu','Rondin fendu en deux (assise plate)',1,'chk']],
  bancdos:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['L','Longueur du banc (mm)',1400],['hs','Hauteur d’assise (mm)',440],['prof','Profondeur d’assise (mm)',420],['Ht','Hauteur du dossier (mm)',850],['ang','Inclinaison des montants arrière (°)',12],['dP','Diamètre des pieds et montants (mm)',70],['dS','Diamètre des rondins d’assise (mm, fendus)',120],['dd','Diamètre du rondin du dossier (mm, fendu)',100]],
  bancdiag:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['L','Longueur du banc (mm)',1400],['hs','Hauteur d’assise (mm)',440],['Ht','Hauteur du dossier (mm)',900],['ang','Inclinaison des diagonales (°)',25],['angJ','Inclinaison des jambes arrière (°)',15],['dD','Diamètre des diagonales (mm)',70],['dS','Diamètre du rondin d’assise (mm, 150 max)',120],['dd','Diamètre du rondin du dossier (mm, fendu)',100]],
  fauteuil:[['ten','Tenons','hache','sel',[['hache','À la hachette'],['scie','Sciés']]],['larg','Largeur d’assise (mm)',650],['prof','Profondeur d’assise (mm)',500],['hs','Hauteur de l’assise (mm)',400],['hd','Hauteur totale du dossier (mm)',900]],
  table:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']]],['long','Longueur du plateau (mm)',1800],['larg','Largeur du plateau (mm)',800],['h','Hauteur du dessus du plateau (mm)',750],['mode','Plateau','tresse','sel',[['tresse','Claies tressées (sous, sur, sous)'],['droit','Claies droites dans des quarts de bois'],['filet','Filet de ficelle (maille serrée)']]],['maille','Maille du filet (mm)',30],['dc','Ø des claies (mm)',20],['c0','Début du clayage après la 1ʳᵉ jambe (mm)',0],['cl','Longueur clayée (mm), 0 = jusqu’à la dernière jambe',0],['tenC','Tenons de la traverse basse centrale','hache','sel',[['hache','À la hachette'],['scie','Sciés']]]],
- prepa:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur du plateau (mm)',1600],['larg','Largeur du plateau (mm)',700],['h','Hauteur du plan (mm)',900],['dr','Ø des rondins du dessus (mm)',70],['dessous','Plateau du dessous','filet','sel',[['filet','Filet'],['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['non','Aucun']]],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
- cuisine:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur du plan (mm)',1800],['larg','Profondeur (mm)',700],['lc','Largeur colonne (mm)',600],['h','Hauteur du plan (mm)',900],['ht','Hauteur colonne (mm)',1800],['cote','Colonne','droite','sel',[['droite','À droite du plan'],['gauche','À gauche du plan'],['deux','De chaque côté']],1],['nbb','Plateaux sous le plan',1],['nb','Étagères au-dessus du plan',2],['etage','Type des étagères','droit','sel',[['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['filet','Filet']]],['dessous','Plateau sous le plan','filet','sel',[['filet','Filet'],['droit','Claies droites'],['fendu','Planches fendues'],['non','Aucun']]],['dr','Ø des rondins du dessus (mm)',70],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
- etagere:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur (mm)',1000],['larg','Profondeur (mm)',500],['h','Hauteur totale (mm)',1700],['nb','Étagères (haut compris)',5],['h1','1ʳᵉ étagère à (mm)',300],['ty','Type des étagères','droit','sel',[['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['filet','Filet']]],['haut','Étagère du haut','filet','sel',[['filet','Filet'],['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues']]],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
+ prepa:[['fm','Forme des mailles du filet','losange','sel',[['losange','Losange'],['tri','Triangles'],['carre','Carrés']],1],['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur du plateau (mm)',1600],['larg','Largeur du plateau (mm)',700],['h','Hauteur du plan (mm)',900],['dr','Ø des rondins du dessus (mm)',70],['nbb','Plateaux sous le plan (0 à 3)',1],['dessous','Plateau du dessous','filet','sel',[['filet','Filet'],['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['non','Aucun']]],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
+ cuisine:[['fm','Forme des mailles du filet','losange','sel',[['losange','Losange'],['tri','Triangles'],['carre','Carrés']],1],['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur du plan (mm)',1800],['larg','Profondeur (mm)',700],['lc','Largeur colonne (mm)',600],['h','Hauteur du plan (mm)',900],['ht','Hauteur colonne (mm)',1800],['cote','Colonne','droite','sel',[['droite','À droite du plan'],['gauche','À gauche du plan'],['deux','De chaque côté']],1],['nbb','Plateaux sous le plan',1],['nb','Étagères au-dessus du plan',2],['etage','Type des étagères','droit','sel',[['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['filet','Filet']]],['dessous','Plateau sous le plan','filet','sel',[['filet','Filet'],['droit','Claies droites'],['fendu','Planches fendues'],['non','Aucun']]],['dr','Ø des rondins du dessus (mm)',70],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
+ etagere:[['fm','Forme des mailles du filet','losange','sel',[['losange','Losange'],['tri','Triangles'],['carre','Carrés']],1],['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['asm','Cadre','mixte','sel',[['mixte','Mi-bois + tenons'],['tenons','Tenons seuls'],['mibois','Mi-bois seuls']],1],['long','Longueur (mm)',1000],['larg','Profondeur (mm)',500],['h','Hauteur totale (mm)',1700],['nb','Étagères (haut compris)',5],['h1','1ʳᵉ étagère à (mm)',300],['ty','Type des étagères','droit','sel',[['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues'],['filet','Filet']]],['haut','Étagère du haut','filet','sel',[['filet','Filet'],['droit','Claies droites'],['tresse','Claies tressées'],['fendu','Planches fendues']]],['dc','Ø des claies (mm)',20],['maille','Maille du filet (mm)',30]],
  vaisselier:[['ten','Tenons','scie','sel',[['hache','À la hachette'],['scie','Sciés']],1],['long','Longueur du plateau (mm)',900],['larg','Largeur du plateau (mm)',380],['h','Hauteur du dessus (mm)',750],['dl','Diamètre des pieds (mm)',50],['dt','Diamètre des traverses (mm)',40],['maille','Maille du filet (mm)',30]],};
 /* cadre supérieur : 2 lisses + 2 traverses de largeur. Mi-bois aux angles (chevillés par les pieds taillés en tenon) ou tenons dans les pieds */
 function topFrame(P,a,q,c){const {x0,x1,y,zt,dl,dc,rp,pl}=c,mb=q.asm!='tenons',tx=c.tallX,e=mb?30:2,L=[],C=[],cz=mb?zt:(c.crossZ??zt),blindE=-(rp+5),opt=mb?{mort:'thru'}:{};
@@ -1867,7 +1874,10 @@ function topFrame(P,a,q,c){const {x0,x1,y,zt,dl,dc,rp,pl}=c,mb=q.asm!='tenons',t
  L.C=C;return L}
 /* plateau de claies droites posées dans des quarts de bois sur deux traverses, entre quatre pieds */
 /* traverses porteuses entre deux paires de pieds ; au pied « haut » (tall) le tenon est borgne et court, pour laisser la place à l'autre côté */
-function railsBetween(P,a,c,name,z,d){const {x0,x1,yt,rp,pl}=c,s0=c.tall===x0?x0+5:x0-rp-2,s1=c.tall===x1?x1-5:x1+rp+2;return[-1,1].map(s=>{const b=bar(name,P(s0,s*yt,z),P(s1,s*yt,z),d,a.id);TJ(b,pl[x0+','+s],c.tall===x0?{mort:'thru'}:{});TJ(b,pl[x1+','+s],c.tall===x1?{mort:'thru'}:{});return b})}
+function railsBetween(P,a,c,name,z,d){const {x0,x1,yt,rp,pl}=c,s0=c.tall===x0?x0+5:x0-rp-2,s1=c.tall===x1?x1-5:x1+rp+2;return[-1,1].map(s=>{
+ /* « mi-bois seuls » : la traverse croise le pied, les deux sont entaillés à mi-épaisseur et chevillés (pas de tenon) */
+ if(c.mbo){const b=bar(name,P(x0-rp-2,s*yt,z),P(x1+rp+2,s*yt,z),d,a.id);[x0,x1].forEach(x=>{try{mkMiboisP(pl[x+','+s],b,{pc:50})}catch(e){console.error('mi-bois du pied',e);TJ(b,pl[x+','+s])}});return b}
+ const b=bar(name,P(s0,s*yt,z),P(s1,s*yt,z),d,a.id);TJ(b,pl[x0+','+s],c.tall===x0?{mort:'thru'}:{});TJ(b,pl[x1+','+s],c.tall===x1?{mort:'thru'}:{});return b})}
 /* filet de ficelle tendu entre deux traverses qui relient les pieds */
 function underNet(P,a,q,c,nm,z){const {x0,x1,yt,rp}=c,rails=railsBetween(P,a,c,'Traverse '+nm,z,c.dt||50),g=newAsm('Filet '+nm,a.id);
  /* filet légèrement creusé, dans le plan médian des deux traverses */
@@ -1895,7 +1905,7 @@ function weaveDeck(P,a,q,c){const {x0,x1,yt,zt,dt,rp,pl,dc}=c,g=newAsm(c.nm[0].t
 const EXB={
  etabli(P,a,q){if(q.ecart<800)throw new Error('Établi instable : écartez les pieds d’au moins 80 cm au sol, sinon il bascule sur le côté quand on appuie sur la pédale.');
   const al=q.ang*D,dir=[Math.cos(al),0,Math.sin(al)],n0=[-Math.sin(al),0,Math.cos(al)],dp=q.dP,r=dp/2,L=q.L,web=30,yy=(dp+14)/2,z0=Math.max(r,q.dPed/2),base=y=>P(0,y,z0),at=(y,s)=>add(base(y),mul(dir,s));
-  if(L<1600)throw new Error('Perches trop courtes (1,60 m au minimum).');
+  if(L<1600)throw new Error('Perches trop courtes (1,60 m au minimum).');const dpi=Math.max(40,Math.min(80,q.dpi||60));
   /* CORPS : deux perches parallèles séparées par une fente (la pédale y entre par son bout plat) */
   const pe=[-1,1].map((s,i)=>bar(i?'Perche droite':'Perche gauche',base(s*yy),at(s*yy,L),dp,a.id));
   pe.forEach((p,i)=>{const sd=i?1:-1,Cw=at(sd*(yy-r+8),225);p.ops.push({k:'obox',c:w2l(p,Cw),e1:dw2l(p,[0,1,0]),e2:dw2l(p,dir),h:[10,225,r*.8],lab:'Encoche de 0,45 m pour le bout plat de la pédale'});refresh(p)});
@@ -1904,7 +1914,7 @@ const EXB={
   bar(`${tn} (à 0,40 m du bas)`,at(-(yy+r+5),400),at(yy+r+5,400),td,a.id,tc);pe.forEach((p,i)=>drill(p,at((i?1:-1)*yy,400),[0,1,0],td+1,'Trou de '+tn.toLowerCase()+' Ø'+(td+1)));
   bar(`${tn} d’articulation (à 0,15 m du bas)`,at(-(yy+r+5),150),at(yy+r+5,150),td,a.id,tc);pe.forEach((p,i)=>drill(p,at((i?1:-1)*yy,150),[0,1,0],td+1,'Trou de l’articulation Ø'+(td+1)));
   /* PIEDS ×2 en A, tenonnés (borgne) dans les perches, juste sous la cheville du haut */
-  const sc=L-50,sp=sc-160;[-1,1].forEach((s,i)=>{const T=at(s*yy,sp),F=[T[0]-60,P(0,s*q.ecart/2,0)[1],0],v=nrm(sub(T,F)),pied=bar(i?'Pied droit':'Pied gauche',F,add(T,mul(v,r*.4)),40,a.id);TJ(pied,pe[i],{d:28,mort:'thru'})});
+  const sc=L-50,sp=sc-160;[-1,1].forEach((s,i)=>{const T=at(s*yy,sp),F=[T[0]-60,P(0,s*q.ecart/2,0)[1],0],v=nrm(sub(T,F)),pied=bar(i?'Pied droit':'Pied gauche',F,add(T,mul(v,r*.4)),dpi,a.id);TJ(pied,pe[i],{d:Math.round(dpi*.6),mort:'thru'})});
   /* cheville de liaison des perches, à 5 cm du bout */
   bar('Cheville de liaison des perches',at(-(yy+r+12),sc),at(yy+r+12,sc),30,a.id,'#8a5a2b');pe.forEach((p,i)=>drill(p,at((i?1:-1)*yy,sc),[0,1,0],31,'Trou de la cheville de liaison Ø31 (à 5 cm du bout)'));
   /* ÉLÉMENT À USINER : rondin couché dans la gorge des deux perches, dans leur prolongement ; il dépasse de 10 cm au bout pour pouvoir le travailler */
@@ -1934,10 +1944,12 @@ const EXB={
   const pl={};[[x0,-1],[x0,1],[x1,-1],[x1,1]].forEach(([x,s])=>pl[x+','+s]=bar(`Pied ${x<Lp/2?'gauche':'droit'} ${s<0?'avant':'arrière'}`,P(x,s*yt,0),P(x,s*yt,(x==x1&&q.tall)?q.tall:(mb?zt+27:zt+70)),70,a.id));
   const rails=topFrame(P,a,q,{x0,x1,y:yt,zt,dl:dt,dc:50,rp,pl,crossZ:zt-80,nameL:'Traverse du plateau',tallX:q.tall?x1:undefined}),C=rails.C;
   deckBuild(P,a,q,{x0,x1,yt,zt,dt,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails});
-  if((q.dessous||'non')!='filet')[x0,x1].forEach(x=>{const b=bar('Traverse basse',P(x,-yt-rp-2,180),P(x,yt+rp+2,180),50,a.id);TJ(b,pl[x+',-1']);TJ(b,pl[x+',1'])});
-  let under=null;{const zu=Math.round(H*.5),ty=q.dessous||(q.bas?'tresse':'non'),cc={x0,x1,yt,zt:zu,dt:40,rp,pl,dc,tall:q.tall?x1:undefined,half1:!!q.tall};
-  /* le dessous repose sur deux traverses entre les pieds ; plus de traverses de largeur : le plateau est remonté et le filet suffit */
-  if(ty=='filet')under=underNet(P,a,q,cc,'dessous (filet)',zu);else if(ty=='droit')deckBuild(P,a,q,{...cc,zt:zu-dc,nm:'dessous (claies droites)'});else if(ty=='tresse')under=weaveDeck(P,a,q,{...cc,zt:zu-35,nm:'dessous (claies tressées)'});else if(ty=='fendu')fenduDeck(P,a,q,cc,zu,'dessous (planches fendues)')}
+  if((q.dessous||'non')!='filet'||q.nbb===0)[x0,x1].forEach(x=>{const b=bar('Traverse basse',P(x,-yt-rp-2,180),P(x,yt+rp+2,180),50,a.id);TJ(b,pl[x+',-1']);TJ(b,pl[x+',1'])});
+  let under=null;{const nb=Math.max(0,Math.min(3,Math.round(q.nbb==null?1:q.nbb))),ty=nb?(q.dessous||(q.bas?'tresse':'non')):'non';
+  /* plateaux sous le plan : 0 à 3, régulièrement répartis ; entretoises de largeur seulement sous le plus bas filet */
+  for(let i=0;i<(ty=='non'?0:nb);i++){const zu=Math.round(H*(i+1)/(nb+1)),cc={x0,x1,yt,zt:zu,dt:40,rp,pl,dc,tall:q.tall?x1:undefined,half1:!!q.tall,mbo:q.asm=='mibois',noCross:i>0},nmu='dessous'+(nb>1?' '+(nb-i):'');
+   let u=null;if(ty=='filet')u=underNet(P,a,q,cc,nmu+' (filet)',zu);else if(ty=='droit')deckBuild(P,a,q,{...cc,zt:zu-dc,nm:nmu+' (claies droites)'});else if(ty=='tresse')u=weaveDeck(P,a,q,{...cc,zt:zu-35,nm:nmu+' (claies tressées)'});else if(ty=='fendu')fenduDeck(P,a,q,cc,zu+35,nmu+' (planches fendues)');
+   if(i==0)under=u}}
   return{pl,x0,x1,yt,rp,H,C,under}},
  cuisine(P,a,q){const Wc=q.lc||600,H=q.h,ht=q.ht,dc=q.dc,ty=q.etage||'droit',ztop=ht-25,nbE=Math.max(1,Math.min(6,Math.round(q.nb||3)));
   if(ht<H+500)throw new Error('La colonne doit dépasser le plan de travail d’au moins 50 cm.');
@@ -2032,7 +2044,7 @@ const EXB={
    for(let i=0;i<n;i++){const x=lo+from+dc/2+i*pitch;bar('Claie '+(i+1),P(x,-yt,zt+dc/2),P(x,yt,zt+dc/2),dc,ca.id,'#b5894f');}
   }}};
 /* construit dans un espace temporaire pour l'aperçu, sans toucher au projet */
-function buildTemp(k,q){EXSTY=q.ten||'hache';const sv={objs:objs.slice(),asms:{...asms},nid,aid,JID,sel:sel.slice(),selA},seen=new Set(objs);let items=[];
+function buildTemp(k,q){EXSTY=q.ten||'hache';NETFM=q.fm||'losange';const sv={objs:objs.slice(),asms:{...asms},nid,aid,JID,sel:sel.slice(),selA},seen=new Set(objs);let items=[];
  try{const a=newAsm(EXN[k]);batch(()=>EXB[k]((x,y,z)=>[x,y,z],a,{...q,pv:true}));
   items=objs.filter(o=>!seen.has(o)).map(o=>{const ls=o.m.children.find(c=>c.isLineSegments);return{tg:o.m.geometry,eg:ls&&ls.geometry,pos:o.pos,rot:o.rot,color:o.color}})}
  finally{const nw=objs.filter(o=>!seen.has(o)),G={};nw.filter(o=>o.type=='trav'&&o.p).forEach(o=>{const k=Math.round(o.p.d)+'|'+Math.round(o.p.L/10)*10;G[k]=(G[k]||0)+1});items.info={n:nw.length,asm:Object.keys(asms).length-Object.keys(sv.asms).length,lin:nw.filter(o=>o.type=='trav'&&o.p).reduce((s,o)=>s+o.p.L,0),G};objs.filter(o=>!seen.has(o)).forEach(o=>sc.remove(o.m));objs=sv.objs;asms=sv.asms;nid=sv.nid;aid=sv.aid;JID=sv.JID;sel=sv.sel;selA=sv.selA;ui()}
@@ -2040,15 +2052,27 @@ function buildTemp(k,q){EXSTY=q.ten||'hache';const sv={objs:objs.slice(),asms:{.
 const EXG=id=>/^(ten|asm|tenC)$/.test(id)?2:/^(mode|maille|c0|cl|dc|dr|dessous|nb|nbb|etage|ty|haut|h1|bas|cav|cavN)$/.test(id)?1:0,EXGN=['Dimensions','Plateaux et étagères','Assemblages'];
 function exInfo(info){if(!info)return'';const R=Object.entries(info.G).map(([k,n])=>{const[d,L]=k.split('|').map(Number);return{n,d,L}}).sort((x,y)=>y.d-x.d||y.L-x.L).slice(0,9);
  return`<div class="dofw"><div class="doft"><b>${info.n} pièces</b>, ${info.asm} sous-ensembles<small>≈ ${(Math.round(info.lin/100)/10).toLocaleString('fr-FR')} m de rondins à couper</small></div><table class="exs">${R.map(r=>`<tr><td>${r.n} ×</td><td>Ø ${r.d} mm</td><td>${r.L>=1000?(r.L/1000).toLocaleString('fr-FR')+' m':Math.round(r.L/10)+' cm'}</td></tr>`).join('')}</table></div>`}
-function exWin(k,init,rep){const F=EXQ[k],NBO=k=='cuisine'?[1,2,3,4]:[2,3,4,5,6],all=F.map(([id,l,v,t,o])=>{const sel=t=='sel'||id=='nb'||id=='nbb';return{k:id,l:id=='nb'?'Nombre d’étagères':l,t:sel?'sel':t||'num',v,o:id=='nb'?NBO.map(n=>[n,String(n)]):id=='nbb'?[1,2,3].map(n=>[n,String(n)]):o,tiles:sel,rb:sel?1:0}}),
+/* « Plateau ou filet ? » d'abord, puis le type précis : des claies, des planches… ou une forme de maille */
+const FAMK=/^(mode|etage|dessous|ty|haut)$/;
+function FAMF(FL,V){const out=[];let net=false,last=-1,fmf=null;
+ FL.forEach(f=>{if(f.k=='fm'){fmf=f;if(V.fm===undefined)V.fm=f.v;return}
+  if(!(f.k&&FAMK.test(f.k)&&f.o&&f.o.some(x=>x[0]=='filet'))){out.push(f);return}
+  if(V[f.k]===undefined)V[f.k]=f.v;const non=f.o.some(x=>x[0]=='non'),plats=f.o.filter(x=>x[0]!='filet'&&x[0]!='non');
+  const fk='fam_'+f.k;if(V[fk]===undefined)V[fk]=V[f.k]=='filet'?'filet':V[f.k]=='non'?'non':'plat';
+  if(V[fk]=='filet')V[f.k]='filet';else if(V[fk]=='non')V[f.k]='non';else if(V[f.k]=='filet'||V[f.k]=='non')V[f.k]=plats[0][0];
+  out.push({k:fk,l:f.l,t:'sel',tiles:1,rb:1,s:f.s,v:'plat',o:[['plat','Plateau'],['filet','Filet'],...(non?[['non','Aucun']]:[])]});
+  if(V[fk]=='plat')out.push({...f,l:'Type de plateau',o:plats});else if(V[fk]=='filet'){net=true;last=out.length}});
+ if(net&&fmf)out.splice(last,0,{...fmf,l:'Forme des mailles',tiles:1,rb:1,s:out[last-1].s});
+ return out}
+function exWin(k,init,rep){const F=EXQ[k],NBO=k=='cuisine'?[1,2,3,4]:[2,3,4,5,6],all=F.map(([id,l,v,t,o])=>{const sel=t=='sel'||id=='nb'||id=='nbb';return{k:id,l:id=='nb'?'Nombre d’étagères':l,t:sel?'sel':t||'num',v,o:id=='nb'?NBO.map(n=>[n,String(n)]):id=='nbb'?(k=='prepa'?[0,1,2,3]:[1,2,3]).map(n=>[n,n?String(n):'Aucun']):o,tiles:sel,rb:sel?1:0}}),
   nums=all.filter(f=>f.t=='num'),main=new Set(nums.slice(0,3).map(f=>f.k)),fine=f=>f.k=='tenC'||f.t=='num'&&!main.has(f.k),
   S0=all.filter(f=>(f.t=='num'||f.t=='chk')&&!fine(f)),S1=all.filter(f=>f.tiles&&!/^(ten|asm|tenC)$/.test(f.k)),S2=all.filter(f=>/^(ten|asm)$/.test(f.k)),
   F0=all.filter(f=>fine(f)&&EXG(f.k)!=1&&f.k!='tenC'),F1=all.filter(f=>fine(f)&&EXG(f.k)==1),F2=all.filter(f=>f.k=='tenC'),
-  ST=[['Dimensions',S0,F0],['Plateaux et étagères',S1,F1],['Assemblage',S2,F2]].filter(x=>x[1].length||x[2].length),
+  ST=(k=='cuisine'?[['Dimensions',S0,F0],['Colonne et étagères',S1.filter(f=>/^(cote|nb|etage)$/.test(f.k)),[]],['Plateaux sous le plan',S1.filter(f=>!/^(cote|nb|etage)$/.test(f.k)),F1],['Assemblage',S2,F2]]:[['Dimensions',S0,F0],['Plateaux et étagères',S1,F1],['Assemblage',S2,F2]]).filter(x=>x[1].length||x[2].length),
   FL=[];ST.forEach(([n,m,fn],i)=>{m.forEach(f=>FL.push({...f,s:i}));if(fn.length){FL.push({t:'fold',l:'Réglages fins ('+fn.length+')',s:i});fn.forEach(f=>FL.push({...f,tiles:f.t=='sel'?0:0,s:i}));FL.push({t:'endfold',s:i})}});
  FL.push({k:'mt',l:'Voir ensuite le montage pas à pas',t:'chk',v:false,s:ST.length-1});
  opWin({title:rep?'Personnaliser : '+EXN[k]:EXN[k],init:init||undefined,steps:ST.map(x=>x[0]),intro:'Les valeurs proposées conviennent à un usage courant : changez-en une et l’aperçu se reconstruit. Les assemblages (tenons, mortaises, mi-bois) sont créés avec le meuble.',ok:rep?'Appliquer au modèle':'Créer le meuble',delay:500,
-  fields:V=>FL,
+  fields:V=>FAMF(FL,V),
   preview:V=>{const q=exQ(k,V);const items=buildTemp(k,q);return{items,info:items.info,view:{dir:[.6,-.85,.6]},warn:[]}},
   schema:(V,pv)=>pv&&pv.info?exInfo(pv.info):'',
   apply:V=>exBuild(k,V,rep)})}
@@ -2057,7 +2081,7 @@ const exQ=(k,V)=>{const q={};EXQ[k].forEach(([id,,v,t])=>q[id]=t=='chk'?!!V[id]:
 function modeleDe(){let a=selA!=null?asms[selA]:null;if(!a&&sel.length)a=asms[sel[0].par];const ch=x=>{for(let i=0;x&&i<12;i++,x=asms[x.par])if(x.modele)return x;return null};let m=ch(a);if(!m){const L=Object.values(asms).filter(x=>x.modele);if(L.length==1)m=L[0]}return m}
 function persoModele(){const m=modeleDe();if(!m)return msg('Aucun modèle paramétrable ici : sélectionnez un meuble créé à partir d’un modèle (ou ouvrez un modèle de référence).',6000,{kind:'warn'});exWin(m.modele.k,m.modele.V,{id:m.id,ox:m.modele.ox})}
 function exBuild(k,V,rep){const q=exQ(k,V);msg((rep?'Mise à jour de « ':'Construction de « ')+EXN[k]+' » avec ses assemblages…',20000);
- setTimeout(()=>{EXSTY=q.ten||'hache';let ox=solids().length?freeSpot()[0]+400:0;if(rep){ox=rep.ox||0;try{delAsm(rep.id,true)}catch(e){console.error(e)}}const a=newAsm(EXN[k]);a.modele={k,V:{...q},ox};try{batch(()=>EXB[k]((x,y,z)=>[x+ox,y,z],a,q));select([],null);if(PREF.theme)applyTheme(PREF.theme,piecesOf(a.id));touch();libPlan(a,EXN[k]);tabClick('Créer');selAsm(a.id);fit();msg('« '+EXN[k]+' » créé : '+piecesOf(a.id).length+' pièces. Clic sur une pièce pour la modifier, double-clic pour l’assemblage.',6000);if(V&&V.mt)setTimeout(()=>montage(a.id),400);else if(PREF.anim!==false)setTimeout(()=>montage(a.id,{fast:true}),300)}catch(e){console.error(e);delAsm(a.id,true);msg('Construction impossible : '+e.message,8000)}},40);return true}
+ setTimeout(()=>{EXSTY=q.ten||'hache';NETFM=q.fm||'losange';let ox=solids().length?freeSpot()[0]+400:0;if(rep){ox=rep.ox||0;try{delAsm(rep.id,true)}catch(e){console.error(e)}}const a=newAsm(EXN[k]);a.modele={k,V:{...q},ox};try{batch(()=>EXB[k]((x,y,z)=>[x+ox,y,z],a,q));select([],null);if(PREF.theme)applyTheme(PREF.theme,piecesOf(a.id));touch();libPlan(a,EXN[k]);tabClick('Créer');selAsm(a.id);fit();msg('« '+EXN[k]+' » créé : '+piecesOf(a.id).length+' pièces. Clic sur une pièce pour la modifier, double-clic pour l’assemblage.',6000);if(V&&V.mt)setTimeout(()=>montage(a.id),400);else if(PREF.anim!==false)setTimeout(()=>montage(a.id,{fast:true}),300)}catch(e){console.error(e);delAsm(a.id,true);msg('Construction impossible : '+e.message,8000)}},40);return true}
 const ex=exWin;
 /* ===== Montage : rejoue la construction comme on la ferait à la main, d'après l'arborescence =====
  * Pour chaque pièce : on la CRÉE (elle apparaît à sa place), puis, quand les pièces d'un assemblage existent, on les
