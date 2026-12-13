@@ -623,13 +623,13 @@ const rc=new THREE.Raycaster(),R_=MV.host.getBoundingClientRect(),par=(x,y)=>{rc
     let fait=false;const fin=ok=>{if(fait)return;fait=true;if(ok){let v=parseFloat(String(inp.value).replace(',','.'))/uk();if(isFinite(v)){const lo=hh.min!=null?hh.toVal(hh.min):-1e9,hi=hh.max!=null?hh.toVal(hh.max):1e9;v=Math.max(Math.min(lo,hi),Math.min(Math.max(lo,hi),v));V[hh.k]=v;showVal(hh.k,v);setTimeout(()=>{rf();sched(10)},0)}}setTimeout(()=>{try{inp.remove()}catch(_){}},0)};
     inp.onkeydown=k=>{k.stopPropagation();if(k.key=="Enter"){k.preventDefault();fin(true)}else if(k.key=='Escape'){k.preventDefault();fin(false)}};setTimeout(()=>{inp.onblur=()=>fin(true)},250)}}});};
  const SS=cfg.steps||null;let stp=0;
- const rf=()=>{const FF=fl().filter(f=>!SS||f.s==null||f.s==stp),nav=SS?`<div class="wiz" role="tablist">${SS.map((n,i)=>`<button type="button" role="tab" aria-selected="${i==stp}" class="${i==stp?'on':''}" data-st="${i}"><b>${i+1}</b>${n}</button>`).join('')}</div>`:'',bt=SS?`<div class="wsn">${stp>0?`<button type="button" data-sg="-1">‹ Précédent</button>`:'<span></span>'}${stp<SS.length-1?`<button type="button" class="p" data-sg="1">Suivant ›</button>`:'<span></span>'}</div>`:'';$('#ofl').innerHTML=nav+FF.map(f=>fldHtml(f,V)).join('')+bt;const oh=$('#ohint');if(oh){oh.innerHTML='';if(innerWidth>=1000)[...$('#ofl').querySelectorAll(':scope>div.mu')].forEach(n=>{oh.appendChild(n)})}};rf();
+ const rf=()=>{const FF=fl().filter(f=>!SS||f.s==null||f.s==stp),nav=SS?`<div class="wiz" role="tablist">${SS.map((n,i)=>`<button type="button" role="tab" aria-selected="${i==stp}" class="${i==stp?'on':''}" data-wz="${i}"><b>${i+1}</b>${n}</button>`).join('')}</div>`:'',bt=SS?`<div class="wsn">${stp>0?`<button type="button" data-wg="-1">‹ Précédent</button>`:'<span></span>'}${stp<SS.length-1?`<button type="button" class="p" data-wg="1">Suivant ›</button>`:'<span></span>'}</div>`:'';$('#ofl').innerHTML=nav+FF.map(f=>fldHtml(f,V)).join('')+bt;const oh=$('#ohint');if(oh){oh.innerHTML='';if(innerWidth>=1000)[...$('#ofl').querySelectorAll(':scope>div.mu')].forEach(n=>{oh.appendChild(n)})}};rf();
  const rd=()=>{fl().forEach(f=>{if(f.k==null||f.t=='info')return;const e=$('#f_'+f.k);if(!e)return;V[f.k]=f.t=='chk'?e.checked:f.t=='txt'?e.value:(f.t=='sel'||f.t=='piece')?(e.value!==''&&!isNaN(+e.value)?+e.value:e.value):isMm(f)?+e.value/uk():+e.value})};
  const err=t=>{const e=$('#derr');if(e){e.textContent=U(t||'');e.style.display=t?'block':'none'}};
  let upd0;const upd=(fit)=>{if(!MV)return;try{const pv=cfg.preview(V);const its=pv.items||[],used=new Set(its.map(i=>i.pos)),ghosts=(MV&&MV.showAll)&&objs.length<=220?objs.filter(o=>!used.has(o.pos)&&o.m&&o.m.geometry).map(o=>({tg:o.m.geometry.clone(),pos:o.pos,rot:o.rot,color:o.color,ghost:true,noedge:true})):[];mvSet(its.concat(ghosts),pv.extra);setHandles(cfg.handles?cfg.handles(V):[]);gradLines();if(fit||!MV.lastView)mvView(pv.view||(MV.lastView));$('#osch').innerHTML=cfg.schema?cfg.schema(V,pv):'';$('#wrn').innerHTML=(pv.warn||[]).map(w=>`<div style="color:var(--wa)">⚠ ${esc(U(w))}</div>`).join('');$('#odof').innerHTML=dofHtml(pv.dofd||(pv.dof?U(pv.dof):''));err('');MV.pv=pv;$('#ovb').textContent=''}catch(e){err(e.message||String(e))}};
  const sched=(ms=120,fit)=>{clearTimeout(tm);$('#ovb')&&($('#ovb').textContent='Aperçu…');tm=setTimeout(()=>upd(fit),ms)};
  $('#osch').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(!g||!g.dataset.r)return;const f=fl().find(x=>x.r==g.dataset.r&&(!x.t||x.t=='num')&&x.k);if(!f)return;const cur=Math.round((V[f.k]||0)*(isMm(f)?uk():1)*100)/100;editAt(g,String(cur),v=>{const n=parseFloat(String(v).replace(',','.'));if(isNaN(n))return;V[f.k]=isMm(f)?n/uk():n;const inp=$('#f_'+f.k);if(inp)inp.value=n;sched(20)})});
- $('#ofl').addEventListener('click',e=>{const g=e.target.closest('[data-st],[data-sg]');if(!g||!SS)return;rd();stp=g.dataset.st!=null?+g.dataset.st:Math.max(0,Math.min(SS.length-1,stp+ +g.dataset.sg));rf();$('#ofl').scrollTop=0});
+ $('#ofl').addEventListener('click',e=>{const g=e.target.closest('[data-wz],[data-wg]');if(!g||!SS)return;rd();stp=g.dataset.wz!=null?+g.dataset.wz:Math.max(0,Math.min(SS.length-1,stp+ +g.dataset.wg));rf();$('#ofl').scrollTop=0});
  $('#ofl').addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b)return;const i=$('#f_'+b.dataset.tk);if(!i)return;i.value=b.dataset.tv;i.dispatchEvent(new Event('change',{bubbles:true}))});
  $('#ofl').addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.fold'))window._foldOpen=e.target.open},true);
  $('#ofl').addEventListener('input',e=>{rd();sched(cfg.delay||150)});
@@ -1869,10 +1869,11 @@ function topFrame(P,a,q,c){const {x0,x1,y,zt,dl,dc,rp,pl}=c,mb=q.asm!='tenons',t
 /* traverses porteuses entre deux paires de pieds ; au pied « haut » (tall) le tenon est borgne et court, pour laisser la place à l'autre côté */
 function railsBetween(P,a,c,name,z,d){const {x0,x1,yt,rp,pl}=c,s0=c.tall===x0?x0+5:x0-rp-2,s1=c.tall===x1?x1-5:x1+rp+2;return[-1,1].map(s=>{const b=bar(name,P(s0,s*yt,z),P(s1,s*yt,z),d,a.id);TJ(b,pl[x0+','+s],c.tall===x0?{mort:'thru'}:{});TJ(b,pl[x1+','+s],c.tall===x1?{mort:'thru'}:{});return b})}
 /* filet de ficelle tendu entre deux traverses qui relient les pieds */
-function underNet(P,a,q,c,nm,z){const {x0,x1,yt,rp}=c,rails=railsBetween(P,a,c,'Traverse '+nm,z,c.dt||50),g=newAsm('Filet '+nm,a.id),zr=z+26,pa=t=>P(x0+rp+4+t,yt,zr),pb=t=>P(x0+rp+4+t,-yt,zr);
- mkObj('ph',{segs:netSegsOn(pa,pb,0,x1-x0-2*rp-8,2*yt,{pitch:q.maille||30,pat:'carre'}),d:2,kind:'filet'},null,'Filet de ficelle','#cfc8b8',[0,0,0],[0,0,0],g.id);
- /* la ficelle tendue rapproche les pieds : une traverse de largeur, juste sous le filet, à chaque paire de pieds */
- if(!c.noCross&&c.pl)[x0,x1].forEach(x=>{if(!c.pl[x+',-1']||!c.pl[x+',1'])return;const b=bar('Traverse de largeur ('+nm+')',P(x,-yt-rp-2,z-62),P(x,yt+rp+2,z-62),40,a.id);TJ(b,c.pl[x+',-1']);TJ(b,c.pl[x+',1'])});
+function underNet(P,a,q,c,nm,z){const {x0,x1,yt,rp}=c,rails=railsBetween(P,a,c,'Traverse '+nm,z,c.dt||50),g=newAsm('Filet '+nm,a.id);
+ /* filet légèrement creusé, dans le plan médian des deux traverses */
+ mkNet(g.id,'Filet de ficelle',P,yt,z,x0+rp+4,x1-rp-4,c.dt||50,(q.maille||30)*2);
+ /* la ficelle tendue rapproche les pieds : une traverse de largeur, juste sous le filet, à chaque bout */
+ if(!c.noCross&&c.pl)[x0,x1].forEach(x=>{if(!c.pl[x+',-1']||!c.pl[x+',1'])return;const b=bar('Traverse de largeur ('+nm+')',P(x,-yt-rp-2,z-62),P(x,yt+rp+2,z-62),40,a.id);TJ(b,c.pl[x+',-1'],{mort:'thru',d:22});TJ(b,c.pl[x+',1'],{mort:'thru',d:22})});
  return{rails}}
 function deckBuild(P,a,q,c){const {x0,x1,yt,zt,dt,rp,pl,dc}=c,g=newAsm(c.nm?c.nm[0].toUpperCase()+c.nm.slice(1):'Plateau',a.id),ox=P(0,0,0)[0];
   const rails=c.rails||railsBetween(P,a,c,'Traverse '+(c.nm||'haute'),zt,dt),r0=rails[0].pos[0]-ox;
@@ -1881,7 +1882,7 @@ function deckBuild(P,a,q,c){const {x0,x1,yt,zt,dt,rp,pl,dc}=c,g=newAsm(c.nm?c.nm
   const n=Math.floor(zone/dc);for(let k=0;k<n;k++){const x=r0+from+dc/2+k*dc+(zone-n*dc)/2;bar('Claie '+(k+1),P(x,-yt,zt+dc/2),P(x,yt,zt+dc/2),dc,g.id,'#b5894f')}return rails}
 /* claies tressées (sous, sur, sous) entre deux traverses et une traverse fine centrale ; la traverse fine repose en mi-bois sur deux traverses de largeur */
 /* planches fendues : demi-rondins posés à plat sur les deux traverses (entaillées en quart de bois) */
-const fenduDeck=(P,a,q,c,z,nm,rails)=>deckBuild(P,a,q,{...c,zt:z-22,dt:c.dt||50,nm,logs:{d:50,z},rails});
+const fenduDeck=(P,a,q,c,z,nm,rails)=>deckBuild(P,a,q,{...c,zt:z-35,dt:c.dt||50,nm,logs:{d:60,z},rails});
 function weaveDeck(P,a,q,c){const {x0,x1,yt,zt,dt,rp,pl,dc}=c,g=newAsm(c.nm[0].toUpperCase()+c.nm.slice(1),a.id);
   const rails=c.rails||railsBetween(P,a,c,'Traverse '+c.nm.split(' ')[0],zt,dt);
   if(c.simple){/* sans traverse de largeur : les claies reposent seulement sur les deux traverses longues */
@@ -1933,7 +1934,7 @@ const EXB={
   const pl={};[[x0,-1],[x0,1],[x1,-1],[x1,1]].forEach(([x,s])=>pl[x+','+s]=bar(`Pied ${x<Lp/2?'gauche':'droit'} ${s<0?'avant':'arrière'}`,P(x,s*yt,0),P(x,s*yt,(x==x1&&q.tall)?q.tall:(mb?zt+27:zt+70)),70,a.id));
   const rails=topFrame(P,a,q,{x0,x1,y:yt,zt,dl:dt,dc:50,rp,pl,crossZ:zt-80,nameL:'Traverse du plateau',tallX:q.tall?x1:undefined}),C=rails.C;
   deckBuild(P,a,q,{x0,x1,yt,zt,dt,rp,pl,dc,nm:'plateau (rondins fendus)',logs:{d:dr,z:H},rails});
-  [x0,x1].forEach(x=>{const b=bar('Traverse basse',P(x,-yt-rp-2,180),P(x,yt+rp+2,180),50,a.id);TJ(b,pl[x+',-1']);TJ(b,pl[x+',1'])});
+  if((q.dessous||'non')!='filet')[x0,x1].forEach(x=>{const b=bar('Traverse basse',P(x,-yt-rp-2,180),P(x,yt+rp+2,180),50,a.id);TJ(b,pl[x+',-1']);TJ(b,pl[x+',1'])});
   let under=null;{const zu=Math.round(H*.5),ty=q.dessous||(q.bas?'tresse':'non'),cc={x0,x1,yt,zt:zu,dt:40,rp,pl,dc,tall:q.tall?x1:undefined,half1:!!q.tall};
   /* le dessous repose sur deux traverses entre les pieds ; plus de traverses de largeur : le plateau est remonté et le filet suffit */
   if(ty=='filet')under=underNet(P,a,q,cc,'dessous (filet)',zu);else if(ty=='droit')deckBuild(P,a,q,{...cc,zt:zu-dc,nm:'dessous (claies droites)'});else if(ty=='tresse')under=weaveDeck(P,a,q,{...cc,zt:zu-35,nm:'dessous (claies tressées)'});else if(ty=='fendu')fenduDeck(P,a,q,cc,zu,'dessous (planches fendues)')}
@@ -1965,13 +1966,13 @@ const EXB={
   zs.forEach((z,i)=>{const c={x0,x1,yt,zt:z,dt:50,rp,pl,dc},nm='étagère '+(i+1);
    if(ty=='tresse')weaveDeck(P,a,q,{...c,zt:z-35,nm:nm+' (claies tressées)',wbars:i==0?low:undefined});
    else if(ty=='fendu')fenduDeck(P,a,q,c,z,nm+' (planches fendues)');
-   else if(ty=='filet')underNet(P,a,q,{...c,noCross:i==0},nm+' (filet)',z);
+   else if(ty=='filet')underNet(P,a,q,{...c,noCross:true},nm+' (filet)',z);
    else deckBuild(P,a,q,{...c,zt:z-dc,nm:nm+' (claies droites)'})});
   /* étagère du haut : le cadre supérieur porte un filet ou des claies */
   const topF=topFrame(P,a,q,{x0,x1,y:yt,zt:zTop,dl:50,dc:50,rp,pl,nameL:'Lisse haute'}),th=q.haut||'filet';
-  if(th=='filet'){const g=newAsm('Filet du haut',a.id),zr=zTop+26,pa=t=>P(x0+rp+4+t,yt,zr),pb=t=>P(x0+rp+4+t,-yt,zr);mkObj('ph',{segs:netSegsOn(pa,pb,0,x1-x0-2*rp-8,2*yt,{pitch:q.maille||30,pat:'carre'}),d:2,kind:'filet'},null,'Filet de ficelle','#cfc8b8',[0,0,0],[0,0,0],g.id)}
+  if(th=='filet'){const g=newAsm('Filet du haut',a.id);mkNet(g.id,'Filet de ficelle',P,yt,zTop,x0+rp+4,x1-rp-4,50,(q.maille||30)*2)}
   else if(th=='droit')deckBuild(P,a,q,{x0,x1,yt,zt:zTop,dt:50,rp,pl,dc,nm:'étagère du haut (claies droites)',rails:topF});
-  else if(th=='fendu')fenduDeck(P,a,q,{x0,x1,yt,rp,pl,dc},zTop,'étagère du haut (planches fendues)',topF);
+  else if(th=='fendu')fenduDeck(P,a,q,{x0,x1,yt,rp,pl,dc},zTop+35,'étagère du haut (planches fendues)',topF);
   else weaveDeck(P,a,q,{x0,x1,yt,zt:zTop-35,dt:50,rp,pl,dc,nm:'étagère du haut (claies tressées)'})},
  vaisselier(P,a,q){EXB.table(P,a,{...q,mode:'filet',dc:20,c0:0,cl:0})},
  bancdos(P,a,q){const L=q.L,hs=q.hs,Ht=q.Ht,al=q.ang*D,ta=Math.tan(al),pr=q.prof,dS=q.dS,rS=dS/2,dP=q.dP,yy=L/2-110,zr=hs-rS+20,zl=150,zx=230;
