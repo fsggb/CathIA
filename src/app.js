@@ -1389,7 +1389,7 @@ function statics(clean){
  const X=219,Y=228,W=191,H=59,NV='#0b1560',ST=`stroke="#1a2350" stroke-width=".22"`,
   cell=(x,y,w,hh,l,v,o)=>{o=o||{};const fs=o.fs||3.3,k=o.key,txt=esc(v||'');return`<rect x="${fx(X+x)}" y="${fx(Y+y)}" width="${fx(w)}" height="${fx(hh)}" fill="none" ${ST}/>`+(l?`<text x="${fx(X+x+1.1)}" y="${fx(Y+y+2.5)}" class="sl" style="font-size:1.75px;fill:#5a6a92;letter-spacing:.15px">${l}</text>`:'')+`<text x="${fx(X+x+(o.mid?w/2:1.3))}" y="${fx(Y+y+hh-(o.by==null?1.8:o.by))}" ${o.mid?'text-anchor="middle" ':''}class="sv" style="font-size:${fs}px;font-weight:${o.bold?700:500};fill:${NV}">${txt}</text>`+(k&&!clean?`<rect class="mc" data-m="${k}" x="${fx(X+x)}" y="${fx(Y+y)}" width="${fx(w)}" height="${fx(hh)}"/>`:'')},
   ech=meta.ech||(views.length&&views.every(w=>w.s==views[0].s)?scl(views[0].s):views.length?'Indiquée':''),fmt=meta.fmt=='A4'?'A4':'A3',tt=meta.titre||'',tfs=Math.max(3.5,Math.min(8.5,116/Math.max(1,tt.length*.55)));
- h+=`<g class="ctb" transform="translate(${fx(meta.cx||0)} ${fx(meta.cy||0)})"><rect${clean?'':' class="cbg"'} x="${X}" y="${Y}" width="${W}" height="${H}" fill="#fff" stroke="${NV}" stroke-width=".7"/>`
+ h+=`<g class="ctb" transform="translate(${fx(meta.cx||0)} ${fx(meta.cy||0)})"><image href="${LOGO_SW}" x="${X-66}" y="${fx(Y+H-66*LOGO_RATIO)}" width="63" height="${fx(63*LOGO_RATIO)}" preserveAspectRatio="xMaxYMax meet"/><rect${clean?'':' class="cbg"'} x="${X}" y="${Y}" width="${W}" height="${H}" fill="#fff" stroke="${NV}" stroke-width=".7"/>`
   /* bloc de gauche : dessinateur, dates, format, projection, échelle, masse */
   +cell(0,0,46,10,'DESSINÉ PAR :',meta.des,{key:'des'})+cell(0,10,46,7,'DATE :',meta.date,{key:'date',fs:3})+cell(0,17,46,10,'VÉRIFIÉ PAR :',meta.ver,{key:'ver'})+cell(0,27,46,7,'DATE :',meta.dver,{key:'dver',fs:3})
   +cell(0,34,17,13,'FORMAT',fmt,{key:'fmt',fs:6,bold:1,mid:1,by:2.6})+cell(17,34,29,13,'',''  )
@@ -1397,8 +1397,8 @@ function statics(clean){
   +cell(0,47,14.5,8.5,'ÉCHELLE',ech,{key:'ech',fs:3.2})+cell(14.5,47,31.5,8.5,'MASSE (kg)',meta.poids,{key:'poids',fs:3.2})
   /* bloc central : titre, sous-titre, logo, numéro de plan, feuille */
   +cell(46,0,121,22,'',tt,{key:'titre',fs:tfs,bold:0,by:7})+cell(46,22,121,8,'',meta.sous,{key:'sous',fs:3.6,by:2.4})
-  +cell(46,30,121,17,'','')+`<image href="${LOGO_SW}" x="${fx(X+104)}" y="${fx(Y+31.5)}" width="60" height="14" preserveAspectRatio="xMaxYMid meet"/>`
-  +`<text x="${fx(X+48)}" y="${fx(Y+35.5)}" class="sl" style="font-size:1.75px;fill:#5a6a92;letter-spacing:.15px">PROJECTION</text><text x="${fx(X+48)}" y="${fx(Y+45)}" class="sl" style="font-size:2.3px;fill:${NV};font-weight:600">EUROPÉENNE (ISO E)</text>`
+  +cell(46,30,121,17,'','')
+  +`<text x="${fx(X+47.2)}" y="${fx(Y+33)}" class="sl" style="font-size:1.75px;fill:#5a6a92;letter-spacing:.15px">PROJECTION</text><text x="${fx(X+47.2)}" y="${fx(Y+45.2)}" class="sl" style="font-size:2.5px;fill:${NV};font-weight:600">EUROPÉENNE (ISO E)</text>`
   +cell(46,47,100,8.5,'N° DE PLAN',meta.ref,{key:'ref',fs:3.4})+cell(146,47,21,8.5,'FEUILLE',(curPage+1)+' / '+Math.max(1,pages.length),{fs:3.4})
   +`<text x="${fx(X+1.3)}" y="${fx(Y+H-.9)}" class="sl" style="font-size:1.9px;fill:#5a6a92">Ce plan est la propriété de la FSGGB ; il ne peut être reproduit ni communiqué sans son accord écrit.</text>`
   /* tableau des indices de révision (I à A, de haut en bas) */
