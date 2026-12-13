@@ -402,3 +402,5 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 .rbt.act{background:#d3dcfa;border-color:#8fa0e6}
 .chp{margin-left:6px;padding:1px 8px;font-size:11px;border:1px solid var(--bd);border-radius:10px;background:#fff;color:var(--navy);cursor:pointer;vertical-align:middle}.chp:hover{background:#eceffa}
 .tl button svg{width:44px;height:28px}.tl button{padding:4px 3px 3px;gap:2px}.tl button.on{padding:3px 2px 2px}.tll{margin:2px 0 2px}.tl{margin-bottom:3px;gap:5px}
+
+#heroImg{transition:opacity .3s}
