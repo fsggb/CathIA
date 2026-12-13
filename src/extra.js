@@ -78,14 +78,14 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
    if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
    else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
    else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true});
-   else{mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,xa+rp+8,xb-rp-8,50);}});
+   else{NETFM=ovF(q,'e'+i)||q.fm||'losange';mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,xa+rp+8,xb-rp-8,50);}});
   /* dessus de la colonne : cadre en mi-bois sur les deux côtés, filet dessus */
   topFrame(P,a,q,{x0:xa,x1:xb,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
-  mkNet(newAsm('Filet du haut'+(right?'':' (gauche)'),a.id).id,'Filet de ficelle (haut)',P,yt,ztop,xa+rp+8,xb-rp-8,50)};
+  NETFM=q.fm||'losange';mkNet(newAsm('Filet du haut'+(right?'':' (gauche)'),a.id).id,'Filet de ficelle (haut)',P,yt,ztop,xa+rp+8,xb-rp-8,50)};
  colonne(x1,x2,true);if(both)colonne(xl,x0,false);
  /* plateaux sous le plan : sur les traverses basses continues, sous le plan ET dans la colonne */
  {const dd=q.dessous||'filet',DU=zbs.map((_,k)=>ovT(q,'b'+(k+1),dd)),ln=DU.findIndex(t=>t=='filet');zbs.forEach((zb,k)=>{const du=DU[k],nmk=nbb>1?' '+(k+1):'';
-  if(du=='filet'){mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);/* la ficelle rapproche les pieds : entretoises de largeur aux deux bouts seulement, sous le filet le plus bas */if(k==ln)[xs,x2].forEach(x=>croix(x,zb-62,'filet du bas'))}
+  if(du=='filet'){NETFM=ovF(q,'b'+(k+1))||q.fm||'losange';mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);/* la ficelle rapproche les pieds : entretoises de largeur aux deux bouts seulement, sous le filet le plus bas */if(k==ln)[xs,x2].forEach(x=>croix(x,zb-62,'filet du bas'))}
   else if(du=='droit')deckBuild(P,a,q,{x0:xs,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous'+nmk+' (claies droites)',rails:lows[k]});
   else if(du=='fendu')fenduDeck(P,a,q,{x0:xs,x1:x2,yt,rp,pl,dc,dt:40},zb+35,'plateau du dessous'+nmk+' (planches fendues)',lows[k])})}
  /* colonne à gauche : on tourne tout l'ensemble de 180° autour de la verticale */

@@ -266,7 +266,7 @@ body.act #mb.wide{width:100%;max-width:none;height:100%;max-height:none;border-r
 .hero .cta button{padding:11px 18px;font-size:14.5px;border-radius:11px}
 .hero .cta button.p{box-shadow:0 4px 14px rgba(0,7,97,.28)}
 .stage3d{position:relative;aspect-ratio:4/3;min-height:220px;border-radius:16px;background:#f1f2f8;border:1px solid var(--bd);overflow:hidden}
-.stage3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stage3d img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .22s}
 .stage3d small{position:absolute;left:12px;bottom:9px;color:var(--mu);font-size:12px}
 .home h2{margin:34px 0 12px;font:600 21px var(--serif);color:var(--navy)}
 .hmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -427,3 +427,38 @@ details.fold>summary{cursor:pointer;font:600 12px/1.6 var(--sans,system-ui,sans-
 .vw,.nm,.nma,.sh,.tx{cursor:move}.nm .nh,.nma .nh{cursor:pointer}
 
 #eb{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh2,0 6px 22px #0003);padding:6px 8px;display:flex;gap:6px;align-items:center;font-size:12.5px;flex-wrap:wrap;max-width:92%}#eb span{font-weight:600;color:#0b1560;padding:0 4px}#eb em{color:#6b7280;font-style:normal;font-size:11.5px}#eb button{padding:5px 10px}#eb button.x{padding:5px 8px}
+
+.lvw{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:12px;align-items:start}
+@media(max-width:620px){.lvw{grid-template-columns:1fr}}
+.lvs{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto}
+.lvs button{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;padding:4px 8px 4px 5px;border:1.5px solid var(--bd);border-radius:10px;background:#fff;line-height:1.2}
+.lvs button svg{grid-row:1/3;width:34px;height:24px}.lvs button b{font-size:12px;color:#0b1560}.lvs button em{font-style:normal;font-size:11px;color:#6b7280}
+.lvs button.on{border-color:#0b1560;background:#eef1ff;box-shadow:0 0 0 2px #0b156022}
+.lvp{border:1.5px solid #0b156033;border-radius:14px;padding:4px 12px 12px;background:#fafbff}
+.lva{margin-top:10px;width:100%}
+#ed.wys{border:0;border-bottom:1.5px dashed #2f6fdb;border-radius:0;background:transparent;padding:0;color:#0b1560;font-family:Inter,Arial,sans-serif;font-weight:500;outline:none;box-shadow:none;caret-color:#2f6fdb}
+
+.lvp .tl{gap:4px;margin-bottom:4px}
+.lvp .tl button{flex:1 1 auto;min-width:0;max-width:none;flex-direction:row;align-items:center;gap:4px;padding:3px 7px 3px 4px}
+.lvp .tl button.on{padding:2px 6px 2px 3px}
+.lvp .tl button svg{width:30px;height:20px}
+.lvp .tll{margin:4px 0 3px}
+.lva{font-size:12px;padding:6px 8px;margin-top:6px}
+.lvs{gap:3px}.lvs button{padding:3px 8px 3px 5px}
+.lvw{grid-template-columns:116px 1fr;gap:8px}
+.lvs button{grid-template-columns:26px 1fr;column-gap:5px;padding:3px 5px}
+.lvs button svg{width:26px;height:19px}.lvs button b,.lvs button em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+.lvp{padding:2px 8px 8px}
+.lvp .tl button{font-size:10.5px;padding:3px 5px 3px 3px}.lvp .tl button svg{width:26px;height:18px}
+
+.hnav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #ffffffb0;background:#ffffffb8;color:#0b1560;display:grid;place-items:center;padding:0;cursor:pointer;opacity:0;transition:opacity .2s,background .15s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 6px #0b156026}
+.hnav.hp{left:10px}.hnav.hn{right:10px}
+.hnav:hover{background:#fff}
+.stage3d:hover .hnav,.stage3d:focus-within .hnav{opacity:1}
+.hnav:focus-visible,.hdots button:focus-visible{outline:2px solid #0b1560;outline-offset:2px}
+@media(hover:none){.hnav{opacity:.8;width:28px;height:28px}}
+.hdots{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.hdots button{pointer-events:auto;width:6px;height:6px;border-radius:3px;border:0;padding:0;background:#0b156040;cursor:pointer;transition:width .2s,background .2s;position:relative}
+.hdots button::after{content:"";position:absolute;inset:-6px -2px}
+.hdots button.on{width:18px;background:#0b1560cc}
+@media(prefers-reduced-motion:reduce){.hnav,.hdots button{transition:none}}
