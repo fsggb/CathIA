@@ -47,13 +47,13 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  /* traverses continues d'un bout à l'autre : mi-bois avec les poteaux intermédiaires, tenon dans le dernier */
  const through=(name,z,d,ee)=>[-1,1].map(s=>bar(name,P(xs-rp-ee,s*yt,z),P(x2+rp+2,s*yt,z),d,a.id));
  const top=through('Traverse du plateau (continue)',both?zt:zt,50,both?2:e),lows=zbs.map(z=>through('Traverse basse (continue)',z,40,2));
- const C0=both?bar('Traverse haute (largeur)',P(x0,-yt+5,zt-28),P(x0,yt-5,zt-28),50,a.id):bar('Traverse haute (largeur)',P(x0,-yt-rp-e,mb?zt:zt-80),P(x0,yt+rp+e,mb?zt:zt-80),50,a.id),C1=bar('Traverse haute (largeur)',P(x1,-yt+5,zt-28),P(x1,yt-5,zt-28),50,a.id);
+ const C0=both?bar('Traverse haute (largeur)',P(x0,-yt+25,zt),P(x0,yt-25,zt),50,a.id):bar('Traverse haute (largeur)',P(x0,-yt-rp-e,mb?zt:zt-80),P(x0,yt+rp+e,mb?zt:zt-80),50,a.id),C1=bar('Traverse haute (largeur)',P(x1,-yt+25,zt),P(x1,yt-25,zt),50,a.id);
  [-1,1].forEach((s,i)=>{const L=top[i];
-  if(both){try{mkMiboisP(L,post(x0,s),{pc:50})}catch(er){console.error('mibois poteau gauche',er)}TJ(L,post(xl,s));TJ(C0,post(x0,s),{mort:'thru'})}
+  if(both){try{mkMibois(L,post(x0,s),{pc:50})}catch(er){console.error('mibois poteau gauche',er)}TJ(L,post(xl,s));TJ(C0,post(x0,s),{mort:'thru'})}
   else if(mb){try{mkMibois(L,C0,{pc:50})}catch(er){console.error('mibois cadre',er)}try{TJ(post(x0,s),C0,{mort:'thru',d:td(post(x0,s))});drill(L,P(x0,s*yt,zt),[0,0,1],td(post(x0,s))+1,'Mortaise du tenon du pied')}catch(er){console.error('tenon cadre',er)}}
   else{TJ(L,post(x0,s));}
-  try{mkMiboisP(L,post(x1,s),{pc:50})}catch(er){console.error('mibois poteau central',er)}
-  TJ(L,post(x2,s));TJ(C1,post(x1,s),{mort:'thru'});
+  try{mkMibois(L,post(x1,s),{pc:50})}catch(er){console.error('mibois poteau central',er)}
+  TJ(L,post(x2,s));TJ(C1,post(x1,s),{mort:'thru',d:24});try{drill(L,P(x1,s*yt,zt),[0,1,0],25,'Mortaise du tenon de la traverse de largeur')}catch(er){console.error(er)}
   lows.forEach(lw=>{const B=lw[i];TJ(B,post(both?xl:x0,s));if(both){try{mkMiboisP(B,post(x0,s),{pc:50})}catch(er){console.error('mibois bas',er)}}try{mkMiboisP(B,post(x1,s),{pc:50})}catch(er){console.error('mibois bas',er)}TJ(B,post(x2,s))})});
  if(!mb&&!both){TJ(C0,post(x0,-1));TJ(C0,post(x0,1))}
  /* plateau du plan de travail : rondins fendus sur les traverses continues */
@@ -61,20 +61,21 @@ EXB.cuisine=function(P,a,q){const Lp=q.long,Wp=q.larg,H=q.h,Wc=q.lc||600,ht=q.ht
  /* étagères des colonnes : une étagère prolonge TOUJOURS le plan de travail (mêmes traverses continues), puis nb étagères régulièrement réparties au-dessus */
  const hs=ztop-H;
  if(hs/(nbE+1)<200)throw new Error('Trop d’étagères au-dessus du plan : il faut au moins 20 cm entre deux étagères. Réduisez leur nombre ou augmentez la hauteur de la colonne.');
+ const croix=(x,z,nm)=>{if(!post(x,-1)||!post(x,1))return;const b=bar('Traverse de largeur ('+nm+')',P(x,-yt-rp-2,z),P(x,yt+rp+2,z),40,a.id);TJ(b,post(x,-1));TJ(b,post(x,1))};
  const colonne=(xa,xb,right)=>{const c2={x0:xa,x1:xb,yt,rp,pl,tall:right?xa:xb};
   [H,...Array.from({length:nbE},(_,i)=>Math.round(H+hs*(i+1)/(nbE+1)))].forEach((z,i)=>{const sh=i==0,nm=(right?'':'gauche ')+(sh?'étagère au niveau du plan (prolonge le plan de travail)':'étagère '+i),zz=sh?zt:z,
    rl=sh?top:[-1,1].map(s=>{const b=right?bar('Traverse '+nm,P(xa+5,s*yt,z),P(xb+rp+2,s*yt,z),50,a.id):bar('Traverse '+nm,P(xa-rp-2,s*yt,z),P(xb-5,s*yt,z),50,a.id);TJ(b,post(right?xa:xb,s),{mort:'thru'});TJ(b,post(right?xb:xa,s));return b});
    if(ty=='droit')deckBuild(P,a,q,{...c2,zt:zz,dt:50,dc,nm:nm+' (claies droites)',rails:rl});
    else if(ty=='fendu')fenduDeck(P,a,q,c2,sh?H:z,nm+' (planches fendues)',rl);
    else if(ty=='tresse')weaveDeck(P,a,q,{...c2,zt:zz-35,dt:50,dc,nm:nm+' (claies tressées)',rails:rl,half0:true});
-   else mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,xa+rp+8,xb-rp-8,50)});
+   else{mkNet(newAsm('Filet '+nm,a.id).id,'Filet de ficelle',P,yt,zz,xa+rp+8,xb-rp-8,50);/* la ficelle rapproche les pieds : traverses de largeur sous le filet */[xa,xb].forEach(x=>{if(!(sh&&(x==x0||x==x1)))croix(x,zz-62,nm)})}});
   /* dessus de la colonne : cadre en mi-bois sur les deux côtés, filet dessus */
   topFrame(P,a,q,{x0:xa,x1:xb,y:yt,zt:ztop,dl:50,dc:50,rp,pl,nameL:'Lisse haute étagère',crossZ:ztop-80});
   mkNet(newAsm('Filet du haut'+(right?'':' (gauche)'),a.id).id,'Filet de ficelle (haut)',P,yt,ztop,xa+rp+8,xb-rp-8,50)};
  colonne(x1,x2,true);if(both)colonne(xl,x0,false);
  /* plateaux sous le plan : sur les traverses basses continues, sous le plan ET dans la colonne */
  {const du=q.dessous||'filet';zbs.forEach((zb,k)=>{const nmk=nbb>1?' '+(k+1):'';
-  if(du=='filet')mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);
+  if(du=='filet'){mkNet(newAsm('Filet du bas'+nmk,a.id).id,'Filet de ficelle (bas)',P,yt,zb,xs+rp+8,x2-rp-8,40);[xs,...(both?[x0]:[]),x1,x2,...(both?[]:[x0]).filter(x=>x!=xs)].filter((x,i,A)=>A.indexOf(x)==i).forEach(x=>croix(x,zb-62,'filet du bas'+nmk))}
   else if(du=='droit')deckBuild(P,a,q,{x0:xs,x1:x2,yt,zt:zb,dt:40,rp,pl,dc,nm:'plateau du dessous'+nmk+' (claies droites)',rails:lows[k]});
   else if(du=='fendu')fenduDeck(P,a,q,{x0:xs,x1:x2,yt,rp,pl,dc,dt:40},zb,'plateau du dessous'+nmk+' (planches fendues)',lows[k])})}
  /* colonne à gauche : on tourne tout l'ensemble de 180° autour de la verticale */

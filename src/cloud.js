@@ -21,11 +21,14 @@ const driveTok=()=>AUTH.at&&AUTH.exp>Date.now()+60000?AUTH.at:null;
 function authSet(tok,email,at,exp){AUTH.tok=tok;AUTH.email=email;if(at!==undefined){AUTH.at=at||null;AUTH.exp=at?exp:0}if(!tok){AUTH.at=null;AUTH.exp=0}
  try{if(tok)localStorage.setItem('cathia.mail',email||'');else{localStorage.removeItem('cathia.mail');localStorage.removeItem('cathia.pic')}if(AUTH.at){localStorage.setItem('cathia.at',AUTH.at);localStorage.setItem('cathia.exp',String(AUTH.exp))}else{localStorage.removeItem('cathia.at');localStorage.removeItem('cathia.exp')}}catch(e){}
  if(typeof homeShow=='function'&&document.body.classList.contains('hm'))homeShow();if(typeof buildRibbon=='function')buildRibbon()}
-function cloudInit(){gisLoad().catch(()=>{});if(!inGas()){const p=new URLSearchParams(location.search).get('p');if(p)history.replaceState(null,'',location.pathname)}}
+/* compte de l'intranet de la fédération : reconnu tout seul (sans clic) quand la personne est connectée à l'intranet */
+function ssoInit(){if(!window.ScoutHubSSO){const el=document.getElementById('sso');if(el&&!el.dataset.w){el.dataset.w=1;el.addEventListener('load',ssoInit)}return}ScoutHubSSO.ready.then(u=>{if(!u||!u.email)return;const neuf=AUTH.email!=u.email;AUTH.sso=u;try{if(u.picture)localStorage.setItem('cathia.pic',u.picture)}catch(e){}authSet('g:'+u.email,u.email);if(neuf||!sessionStorage.getItem('cathia.sso')){try{sessionStorage.setItem('cathia.sso','1')}catch(e){}msg('Connecté avec votre compte intranet : '+(u.name||u.email),4000,{kind:'ok'})}}).catch(()=>{})}
+function cloudInit(){ssoInit();gisLoad().catch(()=>{});if(!inGas()){const p=new URLSearchParams(location.search).get('p');if(p)history.replaceState(null,'',location.pathname)}}
 /* Connexion Google directe (Google Identity Services) : une fenêtre Google, un clic « Autoriser », et c'est fait. Le jeton dure une heure ; il est renouvelé tout seul. */
 let gisP=null;
 const gisLoad=()=>gisP||(gisP=new Promise((ok,ko)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>ok();s.onerror=()=>{gisP=null;ko(new Error('Impossible de joindre Google (connexion internet ?).'))};document.head.appendChild(s)}));
-function driveAuth(then){return gisLoad().then(()=>new Promise((ok,ko)=>{
+function driveAuth(then){if(window.ScoutHubSSO)return(async()=>{try{let u=ScoutHubSSO.user||await ScoutHubSSO.ready;if(!u){u=await ScoutHubSSO.login();u=ScoutHubSSO.user}const t=await ScoutHubSSO.google(['drive.file']);authSet('g:'+u.email,u.email,t,Date.now()+3500*1000);try{if(u.picture)localStorage.setItem('cathia.pic',u.picture)}catch(e){}msg('Connecté avec votre compte intranet : '+(u.name||u.email),3500,{kind:'ok'});if(then)return then()}catch(e){if(/annul|fermée|refus/i.test(e.message||'')){msg(e.message,6000,{kind:'warn'});throw e}return driveAuthGis(then)}})();return driveAuthGis(then)}
+function driveAuthGis(then){return gisLoad().then(()=>new Promise((ok,ko)=>{
   const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:GSCOPE,hint:AUTH.email||undefined,callback:async r=>{
    if(r.error){return ko(new Error(r.error=='access_denied'||r.error=='popup_closed'?'Connexion Google annulée.':r.error=='popup_failed_to_open'?'La fenêtre Google a été bloquée : autorisez les fenêtres pop-up pour ce site, puis réessayez.':'Google a refusé la connexion ('+String(r.error).slice(0,60)+').'))}
    if(!/drive\.file/.test(r.scope||''))return ko(new Error('L’accès à Drive n’a pas été accordé : cochez la case « Voir, modifier, créer et supprimer uniquement les fichiers de cette application » quand Google la propose.'));
@@ -37,10 +40,10 @@ function driveAuth(then){return gisLoad().then(()=>new Promise((ok,ko)=>{
 function authDlg(then){driveAuth(then).catch(()=>{})}
 /* la photo du compte Google, dans la barre du haut (elle ouvre le menu du compte) */
 function avatarHtml(){let u='';try{u=AUTH.tok&&localStorage.getItem('cathia.pic')||''}catch(e){}
- if(!u||!/^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(u))return'';
+ if(!u||!/^https:\/\//.test(u))return'';
  return`<img id="avatar" src="${esc(u)}" alt="" referrerpolicy="no-referrer" title="${esc(AUTH.email||'Compte')}" style="width:28px;height:28px;border-radius:50%;margin-left:6px;cursor:pointer;vertical-align:middle;border:2px solid rgba(255,255,255,.4)">`}
 function avatar(){if(typeof buildRibbon=='function')buildRibbon()}
-function authOut(){const t=AUTH.at;try{if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}authSet(null,null);msg('Déconnecté de Google.',3000,{kind:'ok'})}
+function authOut(){const t=AUTH.at;try{if(window.ScoutHubSSO)ScoutHubSSO.logout()}catch(e){}try{if(t&&window.google&&google.accounts)google.accounts.oauth2.revoke(t,()=>{})}catch(e){}authSet(null,null);msg('Déconnecté de Google.',3000,{kind:'ok'})}
 const needAuth=then=>driveTok()?then():authDlg(then);
 
 /* ----- fichier HTML / XHTML qui n'a pas été créé par CathIA : lecture seule, dans un cadre isolé ----- */
@@ -185,7 +188,7 @@ function lazyThumbs(){const imgs=[...document.querySelectorAll('#lbl img:not([sr
  const T=imgs.filter(i=>i.dataset.th&&!i.getAttribute('src'));T.forEach(i=>{const k=i.dataset.th;if(THUMBC[k])i.src=THUMBC[k]});
  const todo=T.filter(i=>!i.getAttribute('src'));const pump=()=>{while(thQ<3&&todo.length){const i=todo.shift(),k=i.dataset.th,[w,id]=k.split('|');if(!i.isConnected)continue;thQ++;Promise.resolve('').then(u=>{if(u){THUMBC[k]=u;if(i.isConnected)i.src=u}}).catch(()=>{}).finally(()=>{thQ--;pump()})}};pump();
  const miss=imgs.filter(i=>i.dataset.k&&LIBC[i.dataset.k]===null);(function nx(){const i=miss.shift();if(!i||!document.body.classList.contains('lb'))return;try{i.src=libThumb(i.dataset.k)}catch(e){}setTimeout(nx,40)})()}
-async function openShared(w,id,name){msg('Ouverture…');try{const it=(LIBDATA[w]||[]).find(x=>x.id==id),t=it&&it.html?await fetch(it.html).then(r=>{if(!r.ok)throw new Error('Modèle introuvable.');return r.text()}):await gcall('readLibraryItem',w,id);openText(t,name,{id,name,from:w});if(!FV)tabClick('Créer')}catch(e){msg('Ouverture impossible : '+e.message,7000)}}
+async function openShared(w,id,name){msg('Ouverture…');try{const it=(LIBDATA[w]||[]).find(x=>x.id==id),t=it&&it.html?await fetch(it.html).then(r=>{if(!r.ok)throw new Error('Modèle introuvable.');return r.text()}):await gcall('readLibraryItem',w,id);openText(t,name,{id,name,from:w});if(!FV){tabClick('Créer');if(modeleDe())msg('Modèle ouvert. Pour changer ses dimensions, ses plateaux ou ses assemblages : Construire › Personnaliser le modèle.',9000,{kind:'info'})}}catch(e){msg('Ouverture impossible : '+e.message,7000)}}
 /* notes et retrait */
 function rateIt(id,n){needAuth(async()=>{try{const r=await gcall('rateModel',AUTH.tok,id,n),it=(LIBDATA.community||[]).find(x=>x.id==id);if(it){it.avg=r.avg;it.n=r.n;it.my=r.my}if(document.body.classList.contains('lb'))libRender();msg('Merci pour votre note.')}catch(e){msg(e.message,6000)}})}
 function delPub(id){modal(`<h3>Retirer ce modèle ?</h3><p class="mu">Il disparaît de la bibliothèque publique (son historique reste dans le dépôt).</p><div class="r"><button class="dg" id="dp_y">Retirer</button><button onclick="closeMd()">Annuler</button></div>`);$('#dp_y').onclick=async()=>{try{await gcall('deleteModel',AUTH.tok,id);closeMd();libRefresh();msg('Modèle retiré.')}catch(e){closeMd();msg(e.message,7000)}}}
