@@ -71,7 +71,7 @@ function projThumb(){const sol=objs.filter(o=>o.m&&o.m.visible!==false&&o.m.geom
 /* ----- plans SVG : chaque fichier .svg embarque ses données, il peut être rouvert et modifié dans CathIA ----- */
 const hasPlan=()=>{ensurePages();return pages.some(p=>p.views.length||p.shots.length||p.bg)||views.length>0||shots.length>0};
 function planSvgs(s){if(!hasPlan())return[];savePage();const out=[],n=pages.filter(p=>p.views.length||p.shots.length||p.bg).length;
- pages.forEach((p,i)=>{if(!(p.views.length||p.shots.length||p.bg))return;const svg=withPage(i,svgDoc),pd={name:p.name,bg:p.bg,made:true,views:p.views.map(w=>({id:w.id,k:w.k,x:w.x,y:w.y,s:w.s,nm:w.nm,only:w.only||null,dv:w.dv||null})),dims:p.dims,texts:p.texts,shots:p.shots,nom:p.nom},
+ pages.forEach((p,i)=>{if(!(p.views.length||p.shots.length||p.bg))return;const svg=withPage(i,svgDoc),pd={name:p.name,bg:p.bg,made:true,views:p.views.map(w=>({id:w.id,k:w.k,x:w.x,y:w.y,s:w.s,nm:w.nm,only:w.only||null,dv:w.dv||null,rot:w.rot||undefined,g:w.g||undefined})),dims:p.dims,texts:p.texts,shots:p.shots,nom:p.nom},
   js=JSON.stringify({app:'cathia',v:1,ref:CLOUD.id||'',titre:meta.titre,page:pd}).replace(/\]\]>/g,']]\\u003e');
   out.push({n:s+'.plan'+(n>1?'-'+(out.length+1):'')+'.svg',svg:svg.replace(/^(<svg[^>]*>)/,'$1<metadata id="cathia-plan"><![CDATA['+js+']]></metadata>')})});return out}
 function svgBody(t){const root=/<svg\b([^>]*)>/i.exec(t);if(!root)return null;const vb=/viewBox="([^"]+)"/i.exec(root[1]),w=vb?vb[1].trim().split(/[\s,]+/).map(Number):null;

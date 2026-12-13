@@ -160,7 +160,7 @@ const CORE=(()=>{
  def('modele.lister','Modèles de référence','Modèles','Meubles prêts à régler et à construire (établi, banc, table, étagère…), avec leurs réglages.',{},()=>({modeles:Object.keys(EXN).map(k=>({modele:k,nom:EXN[k],reglages:(EXQ[k]||[]).map(([id,l,v,t,o])=>({cle:id,nom:l,defaut:v,type:t||'number',choix:o}))}))}),{lecture:true});
  def('modele.creer','Construire un modèle de référence','Modèles','Construit un meuble complet avec ses assemblages. Réglages : voir modele.lister.',{modele:T.choix('modèle',Object.keys(EXN),{required:true}),reglages:T.obj('réglages (clés de modele.lister) ; les autres gardent leur valeur par défaut')},p=>{
   const k=p.modele,V={};(EXQ[k]||[]).forEach(([id,,v])=>V[id]=v);Object.assign(V,p.reglages||{});
-  const q=exQ(k,V);EXSTY=q.ten||'hache';const ox=solids().length?freeSpot()[0]+400:0,a=newAsm(EXN[k]);
+  const q=exQ(k,V);EXSTY=q.ten||'hache';EXMBO=q.asm=='mibois';const ox=solids().length?freeSpot()[0]+400:0,a=newAsm(EXN[k]);
   batch(()=>EXB[k]((x,y,z)=>[x+ox,y,z],a,q));select([],null);if(PREF.theme)applyTheme(PREF.theme,piecesOf(a.id));libPlan(a,EXN[k]);selAsm(a.id);fit();return{assemblage:{id:a.id,nom:EXN[k]},pieces:piecesOf(a.id).length}},{espace:'modele'});
  /* ---------- sélection, vues, espaces ---------- */
  def('selection.definir','Sélectionner','Sélection','Sélectionne des pièces (liste vide : tout désélectionner).',{pieces:T.pieces('pièces à sélectionner')},p=>{select(p.pieces||[]);return{selection:sel.map(o=>o.id)}},{lecture:true,espace:'modele'});
