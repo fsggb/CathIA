@@ -1,6 +1,6 @@
 name: Publier CathIA
 
-# CathIA publié sur https://fsggb.github.io/CathIA/ (GitHub Pages). L'application est un seul fichier index.html déjà construit
+# SoLeadWorks publié sur https://fsggb.github.io/SoLeadWorks/ (GitHub Pages). L'application est un seul fichier index.html déjà construit
 # (npm : node build.js) : on publie ce fichier et ses ressources, rien d'autre.
 on:
   push:
@@ -29,7 +29,9 @@ jobs:
       - run: node scripts/indexer-bibliotheque.mjs
       - run: |
           mkdir build
-          cp index.html sw.js table-x.png fsggb.png CathIA.jpg .nojekyll build/
+          cp index.html sw.js .nojekyll build/
+          # toutes les images à la racine (logos, vignettes) : une liste figée en avait oublié, et elles manquaient sur GitHub Pages alors que Cloudflare les servait
+          cp *.png *.jpg *.jpeg *.svg *.webp *.ico build/ 2>/dev/null || true
           cp -r library build/library
       - uses: actions/upload-pages-artifact@v3
         with:
