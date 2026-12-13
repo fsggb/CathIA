@@ -81,12 +81,12 @@ const SPACES={'Accueil':'Accueil','Mise en plan':'Plan','Nomenclature':'Nomencla
 const ATELIERS=[['Créer','cube','Modèle 3D','Dessiner, assembler et façonner les pièces',()=>tabClick(MODEL_TABS.includes(viewTab)?viewTab:'Créer')],['Mise en plan','plan','Mise en plan','Plans cotés et feuilles à imprimer',()=>gotoPage(pages.some(p=>p.views.length)?Math.max(0,curPage):0)],['Esquisse','cube','Esquisse','Dessin 2D contraint (mode expert)',()=>tabClick('Esquisse'),1],['Nomenclature','nom','Nomenclature','Liste des pièces (mode expert)',()=>tabClick('Nomenclature'),1]];
 function atelierCur(){return viewTab=='Mise en plan'?'Mise en plan':viewTab=='Esquisse'?'Esquisse':viewTab=='Nomenclature'?'Nomenclature':MODEL_TABS.includes(viewTab)?'Créer':(window._atelier||'Créer')}
 function atelierBtn(on){const c=atelierCur();window._atelier=c;const A=ATELIERS.find(x=>x[0]==c)||ATELIERS[0],isOn=on||viewTab=='Mise en plan'||viewTab=='Nomenclature';return`<button class="${isOn?'on':''} atl" onclick="atelierMenu(this)" title="Atelier actuel : ${esc(A[2])}. Cliquez pour en changer" aria-haspopup="menu"${isOn?' aria-current="page"':''}>${ic(A[1],24)}<span>${esc(A[2])} ▾</span></button>`}
+function atelierPill(){const c=atelierCur();window._atelier=c;const A=ATELIERS.find(x=>x[0]==c)||ATELIERS[0];return`<button class="t atl" onclick="atelierMenu(this)" title="Atelier actuel : ${esc(A[2])}. Cliquez pour changer d’atelier (modèle 3D, mise en plan…)" aria-haspopup="menu"><span class="ai">${ic(A[1],18)}</span><span>${esc(A[2])}</span><i aria-hidden="true">▾</i></button>`}
 function atelierMenu(el){menuAt(el,[{hd:'Changer d’atelier'}].concat(ATELIERS.filter(a=>!a[5]||expert).map(a=>({l:(atelierCur()==a[0]?'✓ ':'')+a[2]+' : '+a[3],ic:a[1],fn:a[4]}))))}
 function vbarBuild(){uiIcons();const e=document.getElementById('rail');if(!e||typeof pages=='undefined')return;ensurePages();if(pages.some(p=>p.views.length))planOn=true;
  const mdl=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',lib=viewTab=='Bibliothèque de modèles',com=viewTab=='Modèles partagés';
  const b=(on,i,l,fn,t)=>`<button class="${on?'on':''}" onclick="${fn}" title="${esc(t||l)}"${on?' aria-current="page"':''}>${ic(i,24)}<span>${l}</span></button>`;
  e.innerHTML=b(viewTab=='Accueil','home','Accueil',"tabClick('Accueil')",'Accueil : nouveau projet, reprendre, ouvrir')
-  +atelierBtn(mdl)
   +b(lib,'modeles','Modèles',"tabClick('Bibliothèque de modèles')",'Modèles de référence : établi, bancs, tables…')
   +b(com,'team','Communauté',"tabClick('Modèles partagés')",'Réalisations publiées par d’autres groupes')
   +'<span class="sp"></span>'+b(false,'help','Aide','help()','Comment ça marche ?');
@@ -135,7 +135,7 @@ function buildRibbon(){
  const inModel=MODEL_TABS.includes(viewTab)||viewTab=='Esquisse',own=!inModel&&!['Accueil','Bibliothèque de modèles','Modèles partagés'].includes(viewTab)&&TABS[viewTab]?[viewTab]:[];
  const tabs=['Fichier'].concat(inModel?['Créer'].concat(expert?['Formes','Esquisse']:[]).concat(['Contrôle','Affichage']):own,['Aide']);
  const key=tabs.includes(curTab)?curTab:tabs.includes(viewTab)?viewTab:'';document.getElementById('rb').classList.toggle('np',!key);
- document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="t ${t==key?'on':''}${t=='Fichier'?' f':''}" role="tab" aria-selected="${t==key}" onclick="tabClick('${t}')">${esc(TNAME[t]||SPACES[t]||t)}</button>`).join('');
+ document.getElementById('tabs').innerHTML=atelierPill()+tabs.map(t=>`<button class="t ${t==key?'on':''}${t=='Fichier'?' f':''}" role="tab" aria-selected="${t==key}" onclick="tabClick('${t}')">${esc(TNAME[t]||SPACES[t]||t)}</button>`).join('');
  document.getElementById('rp').innerHTML=!key?'':TABS[key].filter(([g])=>expert||!g.startsWith('*')).map(([g,bs])=>`<div class="gp"><div class="gb">${bs.filter(b=>(expert||!['hid','axe','nom'].includes(b[3]))&&(b[3]!='cloud'||gasOK())).map(([i,l0,f,k,sp])=>{const l=typeof l0=='function'?l0():l0;const w=why(f),main=`<button class="rbt${act(i,k)?' act':''}${w?' dis':''}" onclick="${w?`msg(${esc(JSON.stringify(w))},5000)`:f}" title="${esc(l+(w?' — indisponible : '+w:''))}">${ic(i,28)}<span>${esc(l)}</span></button>`;return sp?`<span class="sb">${main}<button class="chv" title="Choisir le type" onclick="menuAt(this,SPLIT['${sp}'])">▾</button></span>`:main}).join('')}</div><div class="gl">${g.replace('*','')}</div></div>`).join('')}
 
 /* ---------- accueil ---------- */

@@ -1452,9 +1452,9 @@ SG.onpointerdown=e=>{if(e.button==2)return;if(e.target.closest&&e.target.closest
  if(tool=='sel'&&selE.length){selE=[];ov(p)}
  if(tool=='sel'){const mc=e.target.closest('.mc');if(mc){e.preventDefault();return editMeta(mc.dataset.m,mc)}
   const dg=e.target.closest('.dim'),tg=e.target.closest('.tx'),vg=e.target.closest('.vw'),nm=e.target.closest('.nm'),sh=e.target.closest('.sh');selV=selD=selT=selS=null;selN=false;
-  if(dg)selD=dims.find(d=>d.id==dg.dataset.d);
+  if(dg){selD=dims.find(d=>d.id==dg.dataset.d);if(selD&&/^[hvd]$/.test(selD.t))drag={dm:selD}}
   else if(tg){selT=texts.find(t=>t.id==tg.dataset.t);drag={t:selT,dx:p[0]-selT.x,dy:p[1]-selT.y}}
-  else if(nm){selN=true;if(!nom.lock)drag={n:1,dx:p[0]-nom.x,dy:p[1]-nom.y}}
+  else if(nm){selN=true;if(!nom.lock){const tr=/translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(nm.getAttribute('transform')||'');if(tr){nom.x=+tr[1];nom.y=+tr[2]}drag={n:1,dx:p[0]-nom.x,dy:p[1]-nom.y}}}
   else if(sh){const nw=shots.find(s=>s.id==sh.dataset.s);if(nw!==selS)cropOn=false;selS=nw;const hh=e.target.closest('.shh');drag=hh?{sh:1,s:selS,h:hh.dataset.h,p0:p,o:JSON.parse(JSON.stringify({x:selS.x,y:selS.y,w:selS.w,h:selS.h,rot:selS.rot||0,c:selS.c||[0,0,0,0]}))}:{s:selS,dx:p[0]-selS.x,dy:p[1]-selS.y}}
   else if(vg){selV=views.find(v=>v.id==vg.dataset.id);const vh=e.target.closest('.vh');drag=vh?{vh:1,w:selV,h:vh.dataset.h,p0:p,o:{x:selV.x,y:selV.y,s:selV.s,w:selV.W*selV.s,h:selV.H*selV.s}}:{w:selV,dx:p[0]-selV.x,dy:p[1]-selV.y}}
   else drag={pan:1,px:e.clientX,py:e.clientY,vb:[...vb],k:1/SG.getScreenCTM().a};
@@ -1472,6 +1472,7 @@ SG.onpointerdown=e=>{if(e.button==2)return;if(e.target.closest&&e.target.closest
  if(!pend)pend={w:s.w,t:{dh:'h',dv:'v',dd:'d',dia:'d'}[tool]||'d',pre:tool=='dia'?'Ø':'',a:s.q};else{if(s.w!==pend.w)return msg('Les deux points doivent être sur la même vue.');pend.b=s.q;if(tool=='cote'){const dx=Math.abs(pend.b[0]-pend.a[0]),dy=Math.abs(pend.b[1]-pend.a[1]);pend.t=dy<dx*.33?'h':dx<dy*.33?'v':'d'}msg('Déplacez la souris pour choisir l’emplacement de la cote, puis cliquez.',4000)}ov(p)};
 SG.onpointermove=e=>{const p=pt(e);
  if(drag){if(drag.pan){vb[0]=drag.vb[0]-(e.clientX-drag.px)*drag.k;vb[1]=drag.vb[1]-(e.clientY-drag.py)*drag.k;clampVB()}
+  else if(drag.dm){const d=drag.dm,w=views.find(v=>v.id==d.v);if(w){d.o=offs({w,t:d.t,a:d.a,b:d.b},[p[0]-w.x,p[1]-w.y]);draw()}}
   else if(drag.t){const t=drag.t;t.x=p[0]-drag.dx;t.y=p[1]-drag.dy;keepInSheet();const g=SG.querySelector('.tx[data-t="'+t.id+'"]');if(g){g.setAttribute('x',fx(t.x));g.setAttribute('y',fx(t.y))}}
   else if(drag.n){nom.anchor='free';nom.x=p[0]-drag.dx;nom.y=p[1]-drag.dy;keepInSheet();const g=SG.querySelector('.nm');if(g)g.setAttribute('transform',`translate(${fx(nom.x)} ${fx(nom.y)})`)}
   else if(drag.sh){shotDrag(drag,p,e.shiftKey);const g=SG.querySelector('.sh[data-s="'+drag.s.id+'"]');if(g)g.outerHTML=shotSVG(drag.s,true)}
