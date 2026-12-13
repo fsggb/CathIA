@@ -182,6 +182,8 @@ try {
   verifier('les modèles de référence viennent de fichiers du dépôt, avec « Personnaliser… »', ref.perso >= 8, ref);
   const ouv = await p.evaluate(async () => { const it = LIBDATA.verified.find(x => x.id == 'cuisine'); await openShared('verified', 'cuisine', 'Table'); await new Promise(r => setTimeout(r, 2500)); return { fichier: it && it.html, pieces: objs.length } });
   verifier('un modèle de référence s’ouvre en entier depuis son fichier .slw.html', /\.slw\.html$/.test(ouv.fichier) && ouv.pieces > 100, ouv);
+  const per = await p.evaluate(async () => { const m = modeleDe(); persoModele(); await new Promise(r => setTimeout(r, 1500)); const t = document.querySelector('.ofs h3') && document.querySelector('.ofs h3').textContent; const v = document.querySelector('#f_nb') ? 1 : 0; return { k: m && m.modele.k, titre: t, nb: m && m.modele.V.nb } });
+  verifier('un modèle de référence ouvert garde sa recette : « Personnaliser le modèle » rouvre les réglages', per.k === 'cuisine' && /Personnaliser/.test(per.titre || '') && per.nb >= 1, per);
   await p.close();
   console.log('Communauté (lue depuis le dépôt) et notifications');
   p = await ouvrir(b, 1440, 900, async pg => {
